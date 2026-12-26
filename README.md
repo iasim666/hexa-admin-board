@@ -91,7 +91,7 @@ push to `main` and Vercel redeploys automatically (or run
 
 ## Workspace modules
 
-- **Tools & Apps** — shows real tool data only when a source is connected (CMS, database, API or CSV). There is no built-in fake list; you can also add a tool manually. Counts reflect only what the source returns.
+- **Tools & Apps** — shows the real Tainywaw catalog snapshot (251 catalog tools: 54 Live, 65 Soon, 132 with no page link yet; checked 26 Dec 2026) plus any tools you add manually. The snapshot comes from the live pages at tainywaw.vercel.app/en; it is not demo data. Counts only change when the snapshot is refreshed.
 - **Support** — shows real tickets from your form/helpdesk/API when connected. There are no sample tickets; new tickets appear only when they actually come in.
 - **Billing** — shows the plan price/trial policy, but real status, payment method and invoices appear only after a billing account is connected. No demo checkout or fake invoices.
 
