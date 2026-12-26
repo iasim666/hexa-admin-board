@@ -2,16 +2,20 @@
 
 A real, working analytics panel for your websites: pageviews, unique visitors,
 time on page, scroll depth, clicks & sections, errors/bugs, and feedback —
-all stored on your own server in SQLite. **No demo data. The panel starts
-empty and only shows numbers that came from real events.**
+all stored in a database you control (SQLite when you run it locally, Neon
+Postgres on Vercel). **No demo data. The panel starts empty and only shows
+numbers that came from real events.**
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `server.py` | Backend + static server (Python 3, standard library only — nothing to install). Creates `hexa.db` automatically. |
+| `server.py` | Backend + static server (Python 3, standard library only — nothing to install). Creates `hexa.db` automatically. Local use only. |
 | `index.html` | The dashboard you are looking at. |
 | `track.js` | The tracking script your website loads. Served by the server at `/h.js`. |
+| `api/index.js` | Vercel API backend: projects, events, stats — uses Neon Postgres. |
+| `vercel.json` | Routes `/h.js` → `track.js` and `/api/:path*` → `/api/index`. |
+| `package.json` | Node dependency (`@neondatabase/serverless`) for Vercel. |
 
 ## Run locally
 ```bash
@@ -38,6 +42,8 @@ button and a table of contents.
 > **Before going live:** the dashboard has no login of its own. Put it behind
 > your server's authentication (or a reverse proxy / VPN) and keep `hexa.db`
 > private — anyone who can reach the panel can see and delete your data.
+> On Vercel, turn on project protection (or put a login in front of it) for
+> the same reason.
 
 ## Connect your website (the important part)
 
@@ -57,11 +63,31 @@ button and a table of contents.
    **Activity** and **Overview** within seconds.
 
 > **Hosting note:** the snippet sends data to whatever domain you enter as the
-> Hexa server URL. For your live website to keep sending data permanently,
-> host `server.py` + `index.html` + `track.js` on a domain you control
-> (any VPS, Render, Railway, Fly.io, a home server, …) and copy the snippet
-> from *that* dashboard. A snippet copied from a temporary preview URL only
-> works while that preview server is running.
+> Hexa server URL. On Vercel the dashboard, `/api/*` and `/h.js` are the same
+> deployment, so the URL in the snippet is your Vercel domain and it keeps
+> working. A snippet copied from a temporary preview URL only works while
+> that preview server is running.
+
+## Deploy on Vercel (live)
+
+This repo is ready for Vercel: `index.html` is static, `api/index.js` is the
+API (Neon Postgres via `@neondatabase/serverless`), and `vercel.json` wires
+`/h.js` → `track.js` and `/api/:path*` → `/api/index`.
+
+1. Push this repo to GitHub (it is already pushed to
+   `iasim666/hexa-admin-board`).
+2. In Vercel: **Add New → Project**, import the repo, framework preset
+   **Other** (no build command, output `/`).
+3. Add the **Neon** integration to the project and keep `DATABASE_URL`
+   (Neon pooled connection string) set as an environment variable. It is the
+   only runtime secret — never commit it (`.env.local` is gitignored).
+4. Deploy. Your dashboard is at `https://<project>.vercel.app`, and
+   `https://<project>.vercel.app/h.js` is the tracking endpoint.
+
+`server.py` / `hexa.db` stay for local use only: Vercel functions cannot
+write a SQLite file, so the live API talks to Neon. After changing files,
+push to `main` and Vercel redeploys automatically (or run
+`vercel --prod` from the project folder).
 
 ## Deploy (example: any Python host)
 

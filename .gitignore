@@ -8,3 +8,10 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# local / tooling
+node_modules/
+.vercel/
+.env*
+hexa.db
+hexa.db-*
