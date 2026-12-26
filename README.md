@@ -91,9 +91,9 @@ push to `main` and Vercel redeploys automatically (or run
 
 ## Workspace modules
 
-- **Tools & Apps** — 240 seeded tools with Live / Offline / Maintenance status, search, status filters and pagination. Add tools from the page; they are saved in this browser.
-- **Support** — ticket list with open / in-progress / resolved counts, full reply threads, status changes and new tickets. A new ticket appears immediately and is saved in this browser.
-- **Billing** — Pro plan at $10.00/month after a 14-day free trial, payment method, invoice history and a demo checkout (no real payment is taken).
+- **Tools & Apps** — shows real tool data only when a source is connected (CMS, database, API or CSV). There is no built-in fake list; you can also add a tool manually. Counts reflect only what the source returns.
+- **Support** — shows real tickets from your form/helpdesk/API when connected. There are no sample tickets; new tickets appear only when they actually come in.
+- **Billing** — shows the plan price/trial policy, but real status, payment method and invoices appear only after a billing account is connected. No demo checkout or fake invoices.
 
 ## Deploy (example: any Python host)
 

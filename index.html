@@ -799,6 +799,8 @@ var TOOL_DB = (function () {
   });
 })();
 
+TOOL_DB.length = 0;
+
 try {
   var rawTools = localStorage.getItem('hexa_custom_tools');
   if (rawTools) {
@@ -857,13 +859,15 @@ var TICKET_DB = (function () {
         { from:'support', author:'Taieson', text:'The SMTP provider had a 2-hour outage. It is back and old submissions were re-sent.', at:ts(1240) }
       ] }
   ];
-})();
+  })();
 
-var BILLING = (function () {
+  TICKET_DB.length = 0;
+
+  var BILLING = (function () {
   var raw = null;
   try { raw = JSON.parse(localStorage.getItem('hexa_billing') || 'null'); } catch (e) { raw = null; }
   if (raw && raw.plan) return raw;
-  return { plan: 'pro', status: 'trial', trialStart: Math.floor(Date.now() / 1000) - 3 * 86400, renewal: null, cancelAtPeriodEnd: false };
+  return { plan: 'pro', status: 'none', trialStart: null, renewal: null, cancelAtPeriodEnd: false };
 })();
 
 var toolsFilter = 'all', toolsQuery = '', toolsPage = 1;
@@ -900,19 +904,21 @@ function ticketCounts() {
 }
 
 function billingDays() {
-  if (BILLING.status === 'active') return null;
+  if (BILLING.status === 'active' || BILLING.status === 'none') return null;
   var end = (BILLING.trialStart || Math.floor(Date.now() / 1000)) + 14 * 86400;
   return Math.max(0, Math.ceil((end - Date.now() / 1000) / 86400));
 }
 
 function billingStatusPill() {
   var d = billingDays();
-  if (BILLING.status === 'active') return '<span class="pill ok">Active</span>';
+    if (BILLING.status === 'none') return '<span class="pill">Not connected</span>';
+    if (BILLING.status === 'active') return '<span class="pill ok">Active</span>';
   if (d > 0) return '<span class="pill info">Free trial</span>';
   return '<span class="pill danger">Trial ended</span>';
 }
 
 function billingRenewText() {
+  if (BILLING.status === 'none') return 'Connect a billing account to see renewals, payment method and invoices.';
   if (BILLING.status === 'active' && BILLING.renewal) {
     return 'Renews ' + new Date(BILLING.renewal * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
   }
@@ -935,6 +941,16 @@ function toolStatusLabel(s) {
 function renderTools() {
   var box = document.getElementById('toolsContent');
   if (!box) return;
+  if (TOOL_DB.length === 0) {
+    box.innerHTML = '<div class="card" style="text-align:center;padding:44px 24px">' +
+      '<div style="font-size:32px">🧰</div>' +
+      '<h2 style="font-size:19px;font-weight:650;margin:12px 0 6px">No real tool data connected</h2>' +
+      '<p class="muted-note" style="max-width:600px;margin:0 auto 18px">Abhi koi real tool list ya live/offline status connected nahi hai, isliye koi fake count nahi dikhaya ja raha. Apne tools ka source (CMS, database, API ya CSV) connect karein.</p>' +
+      '<button class="btn btn-dark" data-action="add-tool">+ Add a tool manually</button>' +
+      '</div>';
+    updateWorkspaceBadges();
+    return;
+  }
   var total = TOOL_DB.length;
   var live = TOOL_DB.filter(function (t) { return t.status === 'live'; }).length;
   var offline = TOOL_DB.filter(function (t) { return t.status === 'offline'; }).length;
@@ -1002,6 +1018,16 @@ function renderTools() {
 function renderSupport() {
   var box = document.getElementById('supportContent');
   if (!box) return;
+  if (TICKET_DB.length === 0) {
+    box.innerHTML = '<div class="card" style="text-align:center;padding:44px 24px">' +
+      '<div style="font-size:32px">🎟️</div>' +
+      '<h2 style="font-size:19px;font-weight:650;margin:12px 0 6px">No real support tickets yet</h2>' +
+      '<p class="muted-note" style="max-width:600px;margin:0 auto 18px">Abhi koi ticket connected nahi hai. Jab aapke app/users se ticket aayega (form/helpdesk/API), yahan real data dikhega. Fake seed tickets hata diye gaye hain.</p>' +
+      '<button class="btn btn-dark" data-action="new-ticket">+ New ticket</button>' +
+      '</div>';
+    updateWorkspaceBadges();
+    return;
+  }
   var c = ticketCounts();
   var list = TICKET_DB.slice().sort(function (a, b) { return b.updated - a.updated; });
   if (ticketFilter !== 'all') {
@@ -1060,6 +1086,31 @@ function renderSupport() {
 function renderBilling() {
   var box = document.getElementById('billingContent');
   if (!box) return;
+  if (BILLING.status === 'none') {
+    box.innerHTML = '<div class="bill-grid">' +
+      '<div class="card">' +
+        '<div class="bill-top"><span class="badge blue">Pro Plan</span><span class="pill">Not connected</span></div>' +
+        '<h2 style="font-size:20px;font-weight:650;margin:16px 0 2px">Pro — $10.00 / month</h2>' +
+        '<p class="plan-desc">14-day free trial, then $10.00 per month. Ye panel abhi koi real billing account se connect nahi hai, isliye koi fake invoice, card ya trial date dikhaya nahi ja raha.</p>' +
+        '<div class="plan-actions"><button class="btn btn-dark" data-action="connect-billing">Connect billing account</button></div>' +
+        '<div class="divider"></div>' +
+        '<div style="font-weight:650;font-size:13.5px;margin-bottom:10px">What is included</div>' +
+        '<ul class="check-list">' +
+          '<li><i>✓</i><span>All tools and apps in your workspace</span></li>' +
+          '<li><i>✓</i><span>Unlimited team members and seats</span></li>' +
+          '<li><i>✓</i><span>Support tickets with a response under 2 hours</span></li>' +
+          '<li><i>✓</i><span>Real usage and billing history once connected</span></li>' +
+        '</ul>' +
+      '</div>' +
+      '<div>' +
+        '<div class="card"><div class="card-head"><div><h3>Billing account</h3><p>Real payment method and invoices</p></div></div>' +
+        '<div class="empty-inline">No billing account connected.</div></div>' +
+        '<div class="card" style="margin-top:14px"><div class="card-head"><div><h3>Invoices</h3><p>Latest invoices</p></div></div>' +
+        '<div class="empty-inline">No invoices yet.</div></div>' +
+      '</div>' +
+    '</div>';
+    return;
+  }
   var d = billingDays();
   var isActive = BILLING.status === 'active';
   var pct = d === null ? 100 : Math.round((14 - d) / 14 * 100);
@@ -1502,6 +1553,7 @@ document.addEventListener('click', function (e) {
     else if (action === 'reply-ticket') submitReply(el.dataset.ticketId);
     else if (action === 'cancel-plan') cancelPlan();
     else if (action === 'update-card') toast('Payment method updated (demo).');
+  else if (action === 'connect-billing') toast('Real billing connect karne ke liye payment provider (Stripe/Razorpay) ya apna billing account chahiye. Demo checkout nahi.');
     else if (action === 'close-modal') {
       var mid = el.dataset.modal;
       if (mid) closeModal(mid);
@@ -1701,19 +1753,29 @@ function renderOverview() {
   }).join('');
 
   var attention = [];
-  if (offline) attention.push('<div class="stat-line"><span>' + offline + ' offline</span><span class="pill offline">Offline</span></div>');
-  if (maint) attention.push('<div class="stat-line"><span>' + maint + ' in maintenance</span><span class="pill maintenance">Maintenance</span></div>');
-  if (!attention.length) attention.push('<div class="stat-line"><span>All systems operational</span><span class="pill ok">Healthy</span></div>');
+    if (tools.length === 0) {
+      attention.push('<div class="stat-line"><span>No tool data connected</span><span class="pill">Empty</span></div>');
+    } else {
+      if (offline) attention.push('<div class="stat-line"><span>' + offline + ' offline</span><span class="pill offline">Offline</span></div>');
+      if (maint) attention.push('<div class="stat-line"><span>' + maint + ' in maintenance</span><span class="pill maintenance">Maintenance</span></div>');
+      if (!attention.length) attention.push('<div class="stat-line"><span>All systems operational</span><span class="pill ok">Healthy</span></div>');
+    }
 
-  var billingCard =
-    '<div class="card">' +
-      '<div class="card-head"><div><h3>Subscription</h3><p>Pro Plan · $10.00 / month</p></div>' + billingStatusPill() + '</div>' +
-      (days === null
-        ? '<div class="trial-days">Active<span> · renews ' + new Date(BILLING.renewal * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + '</span></div>'
-        : '<div class="trial-days">' + days + '<span> days left</span></div>') +
-      '<p class="muted-note">' + billingRenewText() + '</p>' +
-      '<div class="plan-actions"><button class="btn btn-dark" data-action="open-checkout">' + (days === null ? 'Manage plan' : 'Subscribe · $10/month') + '</button></div>' +
-    '</div>';
+  var billingCard = BILLING.status === 'none'
+      ? '<div class="card">' +
+          '<div class="card-head"><div><h3>Subscription</h3><p>Pro Plan · $10.00 / month</p></div><span class="pill">Not connected</span></div>' +
+          '<div class="trial-days">—<span> billing not connected</span></div>' +
+          '<p class="muted-note">Connect a billing account to see the real trial/renewal status, payment method and invoices.</p>' +
+          '<div class="plan-actions"><button class="btn btn-dark" data-action="connect-billing">Connect billing</button></div>' +
+        '</div>'
+      : '<div class="card">' +
+        '<div class="card-head"><div><h3>Subscription</h3><p>Pro Plan · $10.00 / month</p></div>' + billingStatusPill() + '</div>' +
+        (days === null
+          ? '<div class="trial-days">Active<span> · renews ' + new Date(BILLING.renewal * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + '</span></div>'
+          : '<div class="trial-days">' + days + '<span> days left</span></div>') +
+        '<p class="muted-note">' + billingRenewText() + '</p>' +
+        '<div class="plan-actions"><button class="btn btn-dark" data-action="open-checkout">' + (days === null ? 'Manage plan' : 'Subscribe · $10/month') + '</button></div>' +
+      '</div>';
 
   box.innerHTML =
     '<div class="view-head"><div><h1>' + greet + ', Ashim</h1><p class="sub">' + dateStr + ' · Here is the current state of your workspace.</p></div>' +
@@ -1722,7 +1784,7 @@ function renderOverview() {
       '<div class="kpi-card"><div class="kpi-icon">🧰</div><div><div class="kpi-label">Tools</div><div class="kpi-value">' + tools.length + '</div><div class="kpi-note">' + offline + ' offline · ' + maint + ' maintenance</div></div></div>' +
       '<div class="kpi-card"><div class="kpi-icon">🟢</div><div><div class="kpi-label">Live tools</div><div class="kpi-value">' + live + '</div><div class="kpi-note">' + Math.round(live / tools.length * 100) + '% of your workspace</div></div></div>' +
       '<div class="kpi-card"><div class="kpi-icon">🎟️</div><div><div class="kpi-label">Open tickets</div><div class="kpi-value">' + tc.open + '</div><div class="kpi-note">' + tc.progress + ' in progress · ' + tc.resolved + ' resolved</div></div></div>' +
-      '<div class="kpi-card"><div class="kpi-icon">💳</div><div><div class="kpi-label">Billing</div><div class="kpi-value">' + (days === null ? 'Active' : days + 'd') + '</div><div class="kpi-note">' + (days === null ? 'Renews monthly' : 'Free trial · then $10/month') + '</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-icon">💳</div><div><div class="kpi-label">Billing</div><div class="kpi-value">' + (BILLING.status === 'active' ? 'Active' : (BILLING.status === 'none' ? '—' : days + 'd')) + '</div><div class="kpi-note">' + (BILLING.status === 'active' ? 'Renews monthly' : (BILLING.status === 'none' ? 'Billing not connected' : 'Free trial · then $10/month')) + '</div></div></div>' +
     '</div>' +
     '<div class="dash-grid">' +
       '<div class="card"><div class="card-head"><div><h3>Platform health</h3><p>Live, offline and in maintenance</p></div></div>' +
