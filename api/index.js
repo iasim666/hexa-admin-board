@@ -343,7 +343,7 @@ async function getStats(pid, rng) {
       bounce_rate: bounceRate,
       sessions,
       clicks: await countFor("AND type='click'"),
-      errors: await countFor("AND type IN ('error','api_error')"),
+      errors: await countFor("AND type IN ('error','api_error') AND lower(coalesce(error_message,'')) NOT LIKE '%signal is aborted%' AND lower(coalesce(error_message,'')) NOT LIKE '%aborterror%'"),
       feedback: await countFor("AND type='feedback'"),
       series,
       top_pages: topPages.map(r => ({ key: r.k || '(not set)', count: Number(r.n) })),
@@ -472,6 +472,8 @@ async function getErrors(pid) {
   const rows = await q(
     `SELECT * FROM events
      WHERE project_id=$1 AND type IN ('error','api_error') AND test=0
+       AND lower(coalesce(error_message,'')) NOT LIKE '%signal is aborted%'
+       AND lower(coalesce(error_message,'')) NOT LIKE '%aborterror%'
      ORDER BY created_at DESC LIMIT 1000`,
     [pid]
   );
@@ -550,7 +552,12 @@ async function getActivity(pid, limit) {
   if (!project) return { status: 404, body: { error: 'project not found' } };
 
   const rows = await q(
-    `SELECT * FROM events WHERE project_id=$1 ORDER BY created_at DESC, id DESC LIMIT $2`,
+    `SELECT * FROM events
+     WHERE project_id=$1 AND test=0
+       AND (type NOT IN ('error','api_error')
+            OR (lower(coalesce(error_message,'')) NOT LIKE '%signal is aborted%'
+                AND lower(coalesce(error_message,'')) NOT LIKE '%aborterror%'))
+     ORDER BY created_at DESC, id DESC LIMIT $2`,
     [pid, limit]
   );
 

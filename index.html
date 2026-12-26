@@ -643,45 +643,7 @@ html[data-theme="dark"] .trial-fill{background:linear-gradient(90deg,#6d9bff,#a7
   </div>
 </div>
 
-<!-- NEW TICKET MODAL -->
-<div class="modal-back" id="newTicketModal">
-  <div class="modal modal-wide">
-    <h2>New support ticket</h2>
-    <p class="sub">This simulates a user or app raising a ticket. It appears in Support immediately.</p>
-    <form id="newTicketForm">
-      <div class="form-grid">
-        <div class="field">
-          <label for="ntApp">App / tool *</label>
-          <select id="ntApp" required></select>
-        </div>
-        <div class="field">
-          <label for="ntPriority">Priority</label>
-          <select id="ntPriority"><option>Low</option><option selected>Medium</option><option>High</option></select>
-        </div>
-        <div class="field">
-          <label for="ntName">Customer name *</label>
-          <input id="ntName" placeholder="e.g. Rohit Mehta" required>
-        </div>
-        <div class="field">
-          <label for="ntEmail">Email</label>
-          <input id="ntEmail" type="email" placeholder="name@example.com">
-        </div>
-        <div class="field full">
-          <label for="ntSubject">Subject *</label>
-          <input id="ntSubject" placeholder="e.g. My app keeps crashing" required>
-        </div>
-        <div class="field full">
-          <label for="ntMessage">Message *</label>
-          <textarea id="ntMessage" rows="4" placeholder="Describe the issue…" required></textarea>
-        </div>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn" data-action="close-modal" data-modal="newTicketModal">Cancel</button>
-        <button type="submit" class="btn btn-dark">Create ticket</button>
-      </div>
-    </form>
-  </div>
-</div>
+
 
 <!-- TICKET DETAIL MODAL -->
 <div class="modal-back" id="ticketModal">
@@ -924,18 +886,7 @@ function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else loc
 function saveTickets() { lsSet('hexa_tickets', JSON.stringify(TICKET_DB)); }
 function saveBilling() { lsSet('hexa_billing', JSON.stringify(BILLING)); }
 
-(function restoreTickets() {
-  try {
-    var raw = lsGet('hexa_tickets');
-    if (raw) {
-      var arr = JSON.parse(raw);
-      if (Array.isArray(arr) && arr.length) {
-        TICKET_DB.length = 0;
-        arr.forEach(function (t) { TICKET_DB.push(t); });
-      }
-    }
-  } catch (e) {}
-})();
+
 
 function ticketCounts() {
   var c = { total: TICKET_DB.length, open: 0, progress: 0, resolved: 0 };
@@ -1140,7 +1091,7 @@ function renderSupport() {
       '<div style="font-size:32px">🎟️</div>' +
       '<h2 style="font-size:19px;font-weight:650;margin:12px 0 6px">No real support tickets yet</h2>' +
       '<p class="muted-note" style="max-width:600px;margin:0 auto 18px">Abhi koi real ticket connected nahi hai. Jab aapke website/app se ticket aayega (form, helpdesk ya API), yahan real data dikhega.</p>' +
-      '<div class="muted-note" style="max-width:600px;margin:0 auto">Manual “New ticket” is not connected — real tickets must come from your helpdesk or ticket form.</div>' +
+      '<div class="muted-note" style="max-width:600px;margin:0 auto">Ticket system not connected — real tickets must come from a helpdesk, ticket form or API. No fake or manual tickets are created here.</div>' +
       '</div>';
     updateWorkspaceBadges();
     return;
@@ -1287,20 +1238,8 @@ function closeModal(id) {
   if (m) m.classList.remove('open');
 }
 
-function openNewTicket() {
-  var sel = document.getElementById('ntApp');
-  if (sel) {
-    sel.innerHTML = TOOL_DB.slice(0, 120).map(function (t) {
-      return '<option value="' + esc(t.name) + '">' + esc(t.name) + '</option>';
-    }).join('') + '<option value="Other app">Other app</option>';
-  }
-  var f = document.getElementById('newTicketForm');
-  if (f) f.reset();
-  openModal('newTicketModal');
-  setTimeout(function () { var n = document.getElementById('ntName'); if (n) n.focus(); }, 50);
-}
 
-function openTicket(id) {
+  function openTicket(id) {
   var t = TICKET_DB.filter(function (x) { return x.id === id; })[0];
   var body = document.getElementById('ticketBody');
   if (!t || !body) return;
@@ -1355,30 +1294,8 @@ function setTicketStatus(id, status) {
   toast('Ticket ' + id + ' is now ' + status + '.');
 }
 
-function createTicket(e) {
-  e.preventDefault();
-  var name = document.getElementById('ntName').value.trim();
-  var subject = document.getElementById('ntSubject').value.trim();
-  var message = document.getElementById('ntMessage').value.trim();
-  if (!name || !subject || !message) return;
-  var app = document.getElementById('ntApp').value || 'Other app';
-  var priority = document.getElementById('ntPriority').value;
-  var email = document.getElementById('ntEmail').value.trim();
-  var now = Math.floor(Date.now() / 1000);
-  var id = 'T-' + (1043 + TICKET_DB.length);
-  TICKET_DB.push({
-    id: id, app: app, customer: name, email: email, subject: subject, priority: priority,
-    status: 'Open', assignee: 'Unassigned', created: now, updated: now,
-    messages: [{ from: 'customer', author: name, text: message, at: now }]
-  });
-  saveTickets();
-  closeModal('newTicketModal');
-  toast('Ticket ' + id + ' created. It is now in Support.');
-  renderSupport();
-  renderOverview();
-}
 
-function openToolModal() {
+  function openToolModal() {
   var f = document.getElementById('addToolForm');
   if (f) f.reset();
   openModal('toolModal');
@@ -1500,7 +1417,6 @@ document.addEventListener('click', function (e) {
   if (e.target.classList && e.target.classList.contains('modal-back')) e.target.classList.remove('open');
 });
 
-document.getElementById('newTicketForm').addEventListener('submit', createTicket);
 document.getElementById('addToolForm').addEventListener('submit', addTool);
 document.getElementById('checkoutForm').addEventListener('submit', submitCheckout);
 </script>
@@ -1669,7 +1585,6 @@ document.addEventListener('click', function (e) {
   else if (action === 'resolve-feedback') resolveFeedback(parseInt(el.dataset.feedbackId, 10), el.dataset.resolved === '1');
   else if (action === 'rotate-track') rotateTrackId();
   else if (action === 'export-visitors') exportVisitorsCSV();
-    else if (action === 'new-ticket') openNewTicket();
     else if (action === 'add-tool') openToolModal();
     else if (action === 'open-ticket') openTicket(el.dataset.ticketId);
     else if (action === 'tool-details') toolDetails(el.dataset.toolId);

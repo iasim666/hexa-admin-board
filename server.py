@@ -486,7 +486,7 @@ class Handler(BaseHTTPRequestHandler):
                 "bounce_rate": bounce,
                 "sessions": sessions,
                 "clicks": count_where("AND type='click'", ()),
-                "errors": count_where("AND type IN ('error','api_error')", ()),
+                "errors": count_where("AND type IN ('error','api_error') AND lower(coalesce(error_message,'')) NOT LIKE '%signal is aborted%' AND lower(coalesce(error_message,'')) NOT LIKE '%aborterror%'", ()),
                 "feedback": count_where("AND type='feedback'", ()),
                 "series": bucket_series(c, pid, rng, since),
                 "top_pages": group_by("page_path", "AND type='pageview'"),
@@ -601,6 +601,8 @@ class Handler(BaseHTTPRequestHandler):
             rows = c.execute(
                 """SELECT * FROM events
                    WHERE project_id=? AND type IN ('error','api_error') AND test=0
+                     AND lower(coalesce(error_message,'')) NOT LIKE '%signal is aborted%'
+                     AND lower(coalesce(error_message,'')) NOT LIKE '%aborterror%'
                    ORDER BY created_at DESC LIMIT 1000""",
                 (pid,),
             ).fetchall()

@@ -247,9 +247,12 @@
         return res;
       }).catch(function (err) {
         if (url.indexOf('/api/track') === -1) {
-          send('api_error', {
-            error: { message: ('Request failed — ' + url + ' (' + (err && err.message) + ')').slice(0, 600), stack: '' }
-          });
+          var aborted = (err && err.name === 'AbortError') || /aborted/i.test(String((err && err.message) || ''));
+          if (!aborted) {
+            send('api_error', {
+              error: { message: ('Request failed — ' + url + ' (' + (err && err.message) + ')').slice(0, 600), stack: '' }
+            });
+          }
         }
         throw err;
       });
