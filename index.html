@@ -765,6 +765,135 @@ html[data-theme="dark"] .trial-fill{background:linear-gradient(90deg,#6d9bff,#a7
 <div id="toasts"></div>
 
 <script>
+/* Real tainywaw.vercel.app catalog — scraped 26 Dec 2026.
+   119 tools with pages: 54 Live, 65 Soon. Catalog total is 251 (PDF 80, Image 86, Write 85).
+   The other 132 catalog entries have no page link yet and are not counted as live.
+ */
+var SITE_TOOLS = [
+  ["Images to PDF", "images-to-pdf", "pdf", "live", "https://tainywaw.vercel.app/en/pdf/images-to-pdf"],
+  ["Merge PDF", "merge-pdf", "pdf", "live", "https://tainywaw.vercel.app/en/pdf/merge-pdf"],
+  ["Split PDF", "split-pdf", "pdf", "live", "https://tainywaw.vercel.app/en/pdf/split-pdf"],
+  ["Add Page Numbers", "add-page-numbers", "pdf", "live", "https://tainywaw.vercel.app/en/pdf/add-page-numbers"],
+  ["Compress PDF", "compress-pdf", "pdf", "live", "https://tainywaw.vercel.app/en/pdf/compress-pdf"],
+  ["Resize Image", "resize-image", "image", "live", "https://tainywaw.vercel.app/en/image/resize-image"],
+  ["Crop Image", "crop-image", "image", "live", "https://tainywaw.vercel.app/en/image/crop-image"],
+  ["Compress Image", "compress-image", "image", "live", "https://tainywaw.vercel.app/en/image/compress-image"],
+  ["Image Filters", "image-filters", "image", "live", "https://tainywaw.vercel.app/en/image/image-filters"],
+  ["Remove EXIF Data", "remove-exif", "image", "live", "https://tainywaw.vercel.app/en/image/remove-exif"],
+  ["Summarize Text", "summarize-text", "write", "live", "https://tainywaw.vercel.app/en/write/summarize-text"],
+  ["Compare Texts", "text-diff", "write", "live", "https://tainywaw.vercel.app/en/write/text-diff"],
+  ["Word Counter", "word-counter", "write", "live", "https://tainywaw.vercel.app/en/write/word-counter"],
+  ["Case Converter", "case-converter", "write", "live", "https://tainywaw.vercel.app/en/write/case-converter"],
+  ["Markdown Studio", "markdown-editor", "write", "live", "https://tainywaw.vercel.app/en/write/markdown-editor"],
+  ["JPG to PDF", "jpg-to-pdf", "pdf", "live", "https://tainywaw.vercel.app/en/pdf/jpg-to-pdf"],
+  ["PNG to PDF", "png-to-pdf", "pdf", "live", "https://tainywaw.vercel.app/en/pdf/png-to-pdf"],
+  ["PDF to JPG", "pdf-to-jpg", "pdf", "live", "https://tainywaw.vercel.app/en/pdf/pdf-to-jpg"],
+  ["PDF to PNG", "pdf-to-png", "pdf", "live", "https://tainywaw.vercel.app/en/pdf/pdf-to-png"],
+  ["PDF to Text", "pdf-to-text", "pdf", "live", "https://tainywaw.vercel.app/en/pdf/pdf-to-text"],
+  ["Delete PDF Pages", "remove-pdf-pages", "pdf", "live", "https://tainywaw.vercel.app/en/pdf/remove-pdf-pages"],
+  ["Extract PDF Pages", "extract-pdf-pages", "pdf", "live", "https://tainywaw.vercel.app/en/pdf/extract-pdf-pages"],
+  ["Rotate PDF", "rotate-pdf", "pdf", "live", "https://tainywaw.vercel.app/en/pdf/rotate-pdf"],
+  ["Reverse PDF Pages", "reverse-pdf-pages", "pdf", "live", "https://tainywaw.vercel.app/en/pdf/reverse-pdf-pages"],
+  ["PDF Metadata Editor", "pdf-metadata-editor", "pdf", "live", "https://tainywaw.vercel.app/en/pdf/pdf-metadata-editor"],
+  ["Upscale Image 4×", "upscale-image", "image", "live", "https://tainywaw.vercel.app/en/image/upscale-image"],
+  ["Enhance Photo", "enhance-photo", "image", "live", "https://tainywaw.vercel.app/en/image/enhance-photo"],
+  ["Change Background", "change-background", "image", "live", "https://tainywaw.vercel.app/en/image/change-background"],
+  ["Restore Old Photos", "photo-restore", "image", "live", "https://tainywaw.vercel.app/en/image/photo-restore"],
+  ["Uncrop / Expand", "uncrop-image", "image", "live", "https://tainywaw.vercel.app/en/image/uncrop-image"],
+  ["Product Photo Studio", "product-photo", "image", "live", "https://tainywaw.vercel.app/en/image/product-photo"],
+  ["Denoise Image", "ai-denoise", "image", "live", "https://tainywaw.vercel.app/en/image/ai-denoise"],
+  ["Sticker Maker", "sticker-maker", "image", "live", "https://tainywaw.vercel.app/en/image/sticker-maker"],
+  ["Scan to PDF", "scan-to-pdf", "image", "live", "https://tainywaw.vercel.app/en/image/scan-to-pdf"],
+  ["Rotate Image", "rotate-image", "image", "live", "https://tainywaw.vercel.app/en/image/rotate-image"],
+  ["Flip Image", "flip-image", "image", "live", "https://tainywaw.vercel.app/en/image/flip-image"],
+  ["Grayscale Image", "grayscale-image", "image", "live", "https://tainywaw.vercel.app/en/image/grayscale-image"],
+  ["Sepia Filter", "sepia-filter", "image", "live", "https://tainywaw.vercel.app/en/image/sepia-filter"],
+  ["Blur Image", "blur-image", "image", "live", "https://tainywaw.vercel.app/en/image/blur-image"],
+  ["Invert Colors", "invert-colors", "image", "live", "https://tainywaw.vercel.app/en/image/invert-colors"],
+  ["Lorem Ipsum Generator", "lorem-ipsum-generator", "write", "live", "https://tainywaw.vercel.app/en/write/lorem-ipsum-generator"],
+  ["Keyword Extractor", "keyword-extractor", "write", "live", "https://tainywaw.vercel.app/en/write/keyword-extractor"],
+  ["Detect Language", "detect-language", "write", "live", "https://tainywaw.vercel.app/en/write/detect-language"],
+  ["Resume Builder", "resume-builder", "write", "live", "https://tainywaw.vercel.app/en/write/resume-builder"],
+  ["Find & Replace", "find-and-replace", "write", "live", "https://tainywaw.vercel.app/en/write/find-and-replace"],
+  ["Remove Line Breaks", "remove-line-breaks", "write", "live", "https://tainywaw.vercel.app/en/write/remove-line-breaks"],
+  ["Remove Extra Spaces", "remove-extra-spaces", "write", "live", "https://tainywaw.vercel.app/en/write/remove-extra-spaces"],
+  ["Remove Punctuation", "remove-punctuation", "write", "live", "https://tainywaw.vercel.app/en/write/remove-punctuation"],
+  ["Sort Lines", "sort-lines", "write", "live", "https://tainywaw.vercel.app/en/write/sort-lines"],
+  ["Remove Duplicates", "remove-duplicate-lines", "write", "live", "https://tainywaw.vercel.app/en/write/remove-duplicate-lines"],
+  ["Slug Generator", "slug-generator", "write", "live", "https://tainywaw.vercel.app/en/write/slug-generator"],
+  ["Markdown to HTML", "markdown-to-html", "write", "live", "https://tainywaw.vercel.app/en/write/markdown-to-html"],
+  ["CSV to Markdown", "csv-to-markdown-table", "write", "live", "https://tainywaw.vercel.app/en/write/csv-to-markdown-table"],
+  ["Encode & Decode", "text-encoder", "write", "live", "https://tainywaw.vercel.app/en/write/text-encoder"],
+  ["Pdf To Images", "pdf-to-images", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/pdf-to-images"],
+  ["Pdf To Word", "pdf-to-word", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/pdf-to-word"],
+  ["Pdf To Excel", "pdf-to-excel", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/pdf-to-excel"],
+  ["Pdf To Ppt", "pdf-to-ppt", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/pdf-to-ppt"],
+  ["Word To Pdf", "word-to-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/word-to-pdf"],
+  ["Excel To Pdf", "excel-to-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/excel-to-pdf"],
+  ["Ppt To Pdf", "ppt-to-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/ppt-to-pdf"],
+  ["Html To Pdf", "html-to-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/html-to-pdf"],
+  ["Epub To Pdf", "epub-to-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/epub-to-pdf"],
+  ["Pdf To Epub", "pdf-to-epub", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/pdf-to-epub"],
+  ["Organize Pdf Pages", "organize-pdf-pages", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/organize-pdf-pages"],
+  ["Crop Pdf", "crop-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/crop-pdf"],
+  ["Watermark Pdf", "watermark-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/watermark-pdf"],
+  ["Insert Blank Page", "insert-blank-page", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/insert-blank-page"],
+  ["Duplicate Pdf Pages", "duplicate-pdf-pages", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/duplicate-pdf-pages"],
+  ["Grid Pages To Pdf", "grid-pages-to-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/grid-pages-to-pdf"],
+  ["Extract Pdf Images", "extract-pdf-images", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/extract-pdf-images"],
+  ["Extract Pdf Attachments", "extract-pdf-attachments", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/extract-pdf-attachments"],
+  ["Add Text To Pdf", "add-text-to-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/add-text-to-pdf"],
+  ["Stamp Pdf", "stamp-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/stamp-pdf"],
+  ["Flatten Pdf", "flatten-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/flatten-pdf"],
+  ["Pdf Header Footer", "pdf-header-footer", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/pdf-header-footer"],
+  ["Pdf Background Color", "pdf-background-color", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/pdf-background-color"],
+  ["Pdf Overlay", "pdf-overlay", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/pdf-overlay"],
+  ["Add Links Pdf", "add-links-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/add-links-pdf"],
+  ["Resize Pdf Pages", "resize-pdf-pages", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/resize-pdf-pages"],
+  ["Letter To A4", "letter-to-a4", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/letter-to-a4"],
+  ["Annotate Pdf", "annotate-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/annotate-pdf"],
+  ["Draw On Pdf", "draw-on-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/draw-on-pdf"],
+  ["Highlight Pdf", "highlight-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/highlight-pdf"],
+  ["Fill Pdf Form", "fill-pdf-form", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/fill-pdf-form"],
+  ["Create Pdf Form", "create-pdf-form", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/create-pdf-form"],
+  ["Add Bookmarks Pdf", "add-bookmarks-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/add-bookmarks-pdf"],
+  ["Extract Pdf Annotations", "extract-pdf-annotations", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/extract-pdf-annotations"],
+  ["Optimize Pdf", "optimize-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/optimize-pdf"],
+  ["Grayscale Pdf", "grayscale-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/grayscale-pdf"],
+  ["Remove Blank Pages", "remove-blank-pages", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/remove-blank-pages"],
+  ["Compress Pdf To Size", "compress-pdf-to-size", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/compress-pdf-to-size"],
+  ["Repair Pdf", "repair-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/repair-pdf"],
+  ["Pdf Linearize", "pdf-linearize", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/pdf-linearize"],
+  ["Strip Pdf Images", "strip-pdf-images", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/strip-pdf-images"],
+  ["Subset Pdf Fonts", "subset-pdf-fonts", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/subset-pdf-fonts"],
+  ["Downsample Pdf Images", "downsample-pdf-images", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/downsample-pdf-images"],
+  ["Pdfa Convert", "pdfa-convert", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/pdfa-convert"],
+  ["Reduce Pdf Dpi", "reduce-pdf-dpi", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/reduce-pdf-dpi"],
+  ["Optimize Pdf For Web", "optimize-pdf-for-web", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/optimize-pdf-for-web"],
+  ["Optimize Pdf For Print", "optimize-pdf-for-print", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/optimize-pdf-for-print"],
+  ["Pdf Color Reduce", "pdf-color-reduce", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/pdf-color-reduce"],
+  ["Clean Pdf Scans", "clean-pdf-scans", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/clean-pdf-scans"],
+  ["Protect Pdf", "protect-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/protect-pdf"],
+  ["Unlock Pdf", "unlock-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/unlock-pdf"],
+  ["Sign Pdf", "sign-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/sign-pdf"],
+  ["Esign Pdf", "esign-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/esign-pdf"],
+  ["Redact Pdf", "redact-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/redact-pdf"],
+  ["Ocr Pdf", "ocr-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/ocr-pdf"],
+  ["Ocr Pdf To Word", "ocr-pdf-to-word", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/ocr-pdf-to-word"],
+  ["Ocr Pdf To Excel", "ocr-pdf-to-excel", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/ocr-pdf-to-excel"],
+  ["Ocr Handwriting", "ocr-handwriting", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/ocr-handwriting"],
+  ["Pdf Translate", "pdf-translate", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/pdf-translate"],
+  ["Pdf Summarize", "pdf-summarize", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/pdf-summarize"],
+  ["Pdf Chat", "pdf-chat", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/pdf-chat"],
+  ["Pdf To Quiz", "pdf-to-quiz", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/pdf-to-quiz"],
+  ["Pdf Data Extract", "pdf-data-extract", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/pdf-data-extract"],
+  ["Set Pdf Permissions", "set-pdf-permissions", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/set-pdf-permissions"],
+  ["Sanitize Pdf", "sanitize-pdf", "pdf", "soon", "https://tainywaw.vercel.app/en/pdf/sanitize-pdf"]
+];
+var SITE_CATALOG_TOTAL = 251;
+var SITE_SNAPSHOT = '26 Dec 2026';
+</script>
+<script>
 /* ================= Workspace: tools, support, billing ================= */
 var TOOL_DB = (function () {
   var seed = 20261226;
@@ -871,6 +1000,7 @@ var TICKET_DB = (function () {
 })();
 
 var toolsFilter = 'all', toolsQuery = '', toolsPage = 1;
+var siteFilter = 'all', siteQuery = '';
 var ticketFilter = 'all', ticketQuery = '';
 var PAGE_SIZE = 20;
 
@@ -938,19 +1068,93 @@ function toolStatusLabel(s) {
   return s === 'live' ? 'Live' : (s === 'offline' ? 'Offline' : 'Maintenance');
 }
 
+function renderSiteCatalog() {
+  if (SITE_TOOLS.length && Array.isArray(SITE_TOOLS[0])) {
+    SITE_TOOLS = SITE_TOOLS.map(function (t) {
+      return { name: t[0], slug: t[1], cat: t[2], status: t[3], url: t[4] };
+    });
+  }
+  var live = SITE_TOOLS.filter(function (t) { return t.status === 'live'; }).length;
+  var soon = SITE_TOOLS.filter(function (t) { return t.status === 'soon'; }).length;
+  var linked = SITE_TOOLS.length;
+  var notLinked = SITE_CATALOG_TOTAL - linked;
+  var cats = [
+    { key: 'pdf', label: 'PDF', total: 80 },
+    { key: 'image', label: 'Image', total: 86 },
+    { key: 'write', label: 'Write', total: 85 }
+  ];
+  var catRows = cats.map(function (c) {
+    var items = SITE_TOOLS.filter(function (t) { return t.cat === c.key; });
+    var l = items.filter(function (t) { return t.status === 'live'; }).length;
+    var s = items.filter(function (t) { return t.status === 'soon'; }).length;
+    var n = c.total - items.length;
+    return '<tr><td>' + c.label + '</td><td>' + c.total + '</td><td>' + l + '</td><td>' + s + '</td><td>' + n + '</td></tr>';
+  }).join('');
+
+  var filtered = SITE_TOOLS.filter(function (t) {
+    if (siteFilter !== 'all' && t.status !== siteFilter) return false;
+    if (siteQuery) {
+      var q = siteQuery.toLowerCase();
+      if (t.name.toLowerCase().indexOf(q) === -1 && t.slug.toLowerCase().indexOf(q) === -1 && t.cat.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+
+  var rowsHtml = filtered.map(function (t) {
+    return '<tr>' +
+      '<td><span class="pill ' + (t.status === 'live' ? 'ok' : 'maintenance') + '">' + (t.status === 'live' ? 'Live' : 'Soon') + '</span></td>' +
+      '<td>' + (t.cat === 'pdf' ? 'PDF' : t.cat === 'image' ? 'Image' : 'Write') + '</td>' +
+      '<td><div class="tool-name">' + esc(t.name) + '</div><div class="tool-sub">/' + esc(t.slug) + '</div></td>' +
+      '<td>' + (t.status === 'live'
+        ? '<a class="btn btn-small" href="' + esc(t.url) + '" target="_blank" rel="noopener">Open</a>'
+        : '<span class="muted-note">Coming soon</span>') + '</td>' +
+    '</tr>';
+  }).join('');
+  if (!rowsHtml) rowsHtml = '<tr><td colspan="4" style="padding:30px 12px;text-align:center;color:var(--muted)">No tools match this filter.</td></tr>';
+
+  return '<div class="card" style="margin-bottom:18px">' +
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px">' +
+      '<div><h2>Tainywaw site — real catalog</h2>' +
+      '<p class="muted-note" style="margin:4px 0 0">Snapshot ' + SITE_SNAPSHOT + ' · ' + SITE_CATALOG_TOTAL + ' catalog tools. ' + live + ' Live, ' + soon + ' Soon, ' + notLinked + ' no page link yet.</p></div>' +
+      '<span class="pill ok">Live data</span>' +
+    '</div>' +
+    '<div class="kpi-grid">' +
+      '<div class="kpi-card"><div class="kpi-icon">🧰</div><div><div class="kpi-label">Catalog total</div><div class="kpi-value">' + SITE_CATALOG_TOTAL + '</div><div class="kpi-note">PDF 80 · Image 86 · Write 85</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-icon">🟢</div><div><div class="kpi-label">Live</div><div class="kpi-value">' + live + '</div><div class="kpi-note">' + Math.round(live / SITE_CATALOG_TOTAL * 100) + '% of catalog</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-icon">🟠</div><div><div class="kpi-label">Soon</div><div class="kpi-value">' + soon + '</div><div class="kpi-note">Listed, not live yet</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-icon">⚪</div><div><div class="kpi-label">Not linked</div><div class="kpi-value">' + notLinked + '</div><div class="kpi-note">No page link on the site</div></div></div>' +
+    '</div>' +
+    '<div class="table-wrap" style="margin-top:14px"><table class="tool-table"><thead><tr><th>Category</th><th>Catalog</th><th>Live</th><th>Soon</th><th>Not linked</th></tr></thead><tbody>' + catRows + '</tbody></table></div>' +
+    '<div class="filter-row" style="margin-top:16px">' +
+      '<button class="chip-btn' + (siteFilter === 'all' ? ' active' : '') + '" data-site-filter="all">All · ' + linked + '</button>' +
+      '<button class="chip-btn' + (siteFilter === 'live' ? ' active' : '') + '" data-site-filter="live">Live · ' + live + '</button>' +
+      '<button class="chip-btn' + (siteFilter === 'soon' ? ' active' : '') + '" data-site-filter="soon">Soon · ' + soon + '</button>' +
+      '<input id="siteSearch" class="search-box ticket-search" placeholder="Search site tools…" value="' + esc(siteQuery) + '">' +
+    '</div>' +
+    '<div class="table-wrap"><table class="tool-table"><thead><tr><th>Status</th><th>Category</th><th>Tool</th><th></th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+    '<div class="muted-note" style="padding:12px 0 16px">' + notLinked + ' catalog entries have no page link yet, so they are not counted as live. ' + live + ' live tools are checked from the live site pages. The page title says 250 while the category counts sum to 251.</div>' +
+  '</div>';
+}
+
 function renderTools() {
   var box = document.getElementById('toolsContent');
   if (!box) return;
-  if (TOOL_DB.length === 0) {
-    box.innerHTML = '<div class="card" style="text-align:center;padding:44px 24px">' +
-      '<div style="font-size:32px">🧰</div>' +
-      '<h2 style="font-size:19px;font-weight:650;margin:12px 0 6px">No real tool data connected</h2>' +
-      '<p class="muted-note" style="max-width:600px;margin:0 auto 18px">Abhi koi real tool list ya live/offline status connected nahi hai, isliye koi fake count nahi dikhaya ja raha. Apne tools ka source (CMS, database, API ya CSV) connect karein.</p>' +
-      '<button class="btn btn-dark" data-action="add-tool">+ Add a tool manually</button>' +
-      '</div>';
-    updateWorkspaceBadges();
-    return;
-  }
+  var siteHtml = SITE_TOOLS.length ? renderSiteCatalog() : '';
+    if (TOOL_DB.length === 0) {
+      if (!siteHtml) {
+        box.innerHTML = '<div class="card" style="text-align:center;padding:44px 24px">' +
+          '<div style="font-size:32px">🧰</div>' +
+          '<h2 style="font-size:19px;font-weight:650;margin:12px 0 6px">No real tool data connected</h2>' +
+          '<p class="muted-note" style="max-width:600px;margin:0 auto 18px">Abhi koi real tool list ya live/offline status connected nahi hai, isliye koi fake count nahi dikhaya ja raha. Apne tools ka source (CMS, database, API ya CSV) connect karein.</p>' +
+          '<button class="btn btn-dark" data-action="add-tool">+ Add a tool manually</button>' +
+          '</div>';
+        updateWorkspaceBadges();
+        return;
+      }
+      box.innerHTML = siteHtml;
+      updateWorkspaceBadges();
+      return;
+    }
   var total = TOOL_DB.length;
   var live = TOOL_DB.filter(function (t) { return t.status === 'live'; }).length;
   var offline = TOOL_DB.filter(function (t) { return t.status === 'offline'; }).length;
@@ -990,8 +1194,13 @@ function renderTools() {
       '</div></div>';
   }
 
-  box.innerHTML =
-    '<div class="kpi-grid">' +
+  box.innerHTML = siteHtml +
+    '<div class="card" style="margin-top:18px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px">' +
+        '<div><h2>Your workspace tools</h2><p class="muted-note" style="margin:4px 0 0">Abhi aapne add kiye gaye tools yahan hain.</p></div>' +
+        '<span class="pill info">' + total + ' local</span>' +
+      '</div>' +
+      '<div class="kpi-grid">' +
       '<div class="kpi-card"><div class="kpi-icon">🧰</div><div><div class="kpi-label">Total tools</div><div class="kpi-value">' + total + '</div><div class="kpi-note">Every app and tool in the workspace</div></div></div>' +
       '<div class="kpi-card"><div class="kpi-icon">🟢</div><div><div class="kpi-label">Live</div><div class="kpi-value">' + live + '</div><div class="kpi-note">' + Math.round(live / total * 100) + '% of all tools</div></div></div>' +
       '<div class="kpi-card"><div class="kpi-icon">🔴</div><div><div class="kpi-label">Offline</div><div class="kpi-value">' + offline + '</div><div class="kpi-note">Need attention or a restart</div></div></div>' +
@@ -1007,6 +1216,7 @@ function renderTools() {
       '</div>' +
       '<div class="table-wrap"><table class="tool-table"><thead><tr><th>Tool</th><th>Status</th><th>Uptime</th><th>Owner</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       paging +
+      '</div>' +
     '</div>';
 
   var hadFocus = document.activeElement && document.activeElement.id === 'toolsSearch';
@@ -1341,7 +1551,11 @@ function cancelPlan() {
 
 function updateWorkspaceBadges() {
   var d = document.getElementById('toolCount');
-  if (d) d.textContent = String(TOOL_DB.length);
+  if (d) {
+    var siteLive = SITE_TOOLS.length ? SITE_TOOLS.filter(function (t) { return t.status === 'live'; }).length : 0;
+    var localLive = TOOL_DB.filter(function (t) { return t.status === 'live'; }).length;
+    d.textContent = String(siteLive + localLive);
+  }
   var t = document.getElementById('ticketCount');
   if (t) { var n = ticketCounts().open; t.textContent = String(n); t.style.display = n ? '' : 'none'; }
 }
@@ -1352,12 +1566,15 @@ document.addEventListener('click', function (e) {
   var tf = e.target.closest('[data-ticket-filter]');
   if (tf) { ticketFilter = tf.dataset.ticketFilter; ticketQuery = ''; var s = document.getElementById('ticketSearch'); if (s) s.value = ''; renderSupport(); return; }
   var tp = e.target.closest('[data-tool-page]');
-  if (tp) { toolsPage = parseInt(tp.dataset.toolPage, 10) || 1; renderTools(); return; }
-});
+    if (tp) { toolsPage = parseInt(tp.dataset.toolPage, 10) || 1; renderTools(); return; }
+    var sf = e.target.closest('[data-site-filter]');
+    if (sf) { siteFilter = sf.dataset.siteFilter; siteQuery = ''; var ss = document.getElementById('siteSearch'); if (ss) ss.value = ''; renderTools(); return; }
+  });
 
 document.addEventListener('input', function (e) {
   if (e.target.id === 'toolsSearch') { toolsQuery = e.target.value; toolsPage = 1; renderTools(); }
-  if (e.target.id === 'ticketSearch') { ticketQuery = e.target.value; renderSupport(); }
+    if (e.target.id === 'siteSearch') { siteQuery = e.target.value; renderTools(); }
+    if (e.target.id === 'ticketSearch') { ticketQuery = e.target.value; renderSupport(); }
 });
 
 document.addEventListener('change', function (e) {
