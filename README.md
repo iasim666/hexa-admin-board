@@ -89,6 +89,12 @@ write a SQLite file, so the live API talks to Neon. After changing files,
 push to `main` and Vercel redeploys automatically (or run
 `vercel --prod` from the project folder).
 
+## Workspace modules
+
+- **Tools & Apps** — 240 seeded tools with Live / Offline / Maintenance status, search, status filters and pagination. Add tools from the page; they are saved in this browser.
+- **Support** — ticket list with open / in-progress / resolved counts, full reply threads, status changes and new tickets. A new ticket appears immediately and is saved in this browser.
+- **Billing** — Pro plan at $10.00/month after a 14-day free trial, payment method, invoice history and a demo checkout (no real payment is taken).
+
 ## Deploy (example: any Python host)
 
 ```bash

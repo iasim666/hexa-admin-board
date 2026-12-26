@@ -342,6 +342,97 @@ html[data-theme="dark"] .empty-inline,html[data-theme="dark"] .empty p{color:var
   .legal-toc{display:none!important}
 }
 </style>
+<style>
+/* ================= workspace: tools, support, billing ================= */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.kpi-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;gap:12px;align-items:flex-start}
+.kpi-icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;font-size:17px;background:var(--grey-bg);color:var(--text)}
+.kpi-label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.kpi-value{font-size:25px;font-weight:650;letter-spacing:-.03em;line-height:1.15;margin:2px 0 2px}
+.kpi-note{font-size:11.5px;color:var(--faint);line-height:1.4}
+.dash-grid{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:14px}
+.bill-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;align-items:start}
+.head-actions{display:flex;gap:9px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;border:1px solid var(--border);background:var(--grey-bg);color:var(--muted);white-space:nowrap}
+.pill.live{color:var(--green);background:var(--green-bg);border-color:var(--green-border)}
+.pill.offline{color:var(--red);background:var(--red-bg);border-color:var(--red-border)}
+.pill.maintenance{color:var(--amber);background:var(--amber-bg);border-color:var(--amber-border)}
+.pill.info{color:var(--blue);background:var(--blue-soft);border-color:#bfdbfe}
+.pill.danger{color:var(--red);background:var(--red-bg);border-color:var(--red-border)}
+.pill.ok{color:var(--green);background:var(--green-bg);border-color:var(--green-border)}
+.tool-table{width:100%;border-collapse:collapse;font-size:13px}
+.tool-table th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+.tool-table td{padding:12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tool-table tr:last-child td{border-bottom:none}
+.tool-table tbody tr:hover{background:var(--hover)}
+.tool-name{font-weight:650}
+.tool-sub{font-size:11.5px;color:var(--faint);margin-top:2px}
+.ticket-row{cursor:pointer}
+.ticket-row:hover{background:var(--hover)}
+.ticket-id{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:var(--muted)}
+.ticket-subject{font-weight:600}
+.ticket-app{font-size:11.5px;color:var(--faint);margin-top:2px}
+.ticket-main{min-width:0}
+.ticket-main .ellipsis{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ticket-search{max-width:280px;margin-left:auto}
+.bill-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.plan-price{font-size:40px;font-weight:650;letter-spacing:-.04em;margin:10px 0 2px}
+.plan-price span{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0}
+.plan-desc{color:var(--muted);font-size:13px;line-height:1.6;max-width:540px}
+.trial-track{height:9px;background:var(--grey-bg);border-radius:99px;overflow:hidden;margin:16px 0 8px}
+.trial-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),#7c3aed)}
+.trial-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:600}
+.trial-days{font-size:34px;font-weight:650;letter-spacing:-.03em;margin:14px 0 2px}
+.trial-days span{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
+.plan-actions{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 14px}
+.check-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;font-size:13px;color:var(--muted);line-height:1.5}
+.check-list li{display:flex;gap:9px}
+.check-list li i{color:var(--green);font-style:normal;font-weight:700}
+.thread{max-height:330px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.msg{border-radius:10px;padding:11px 13px;font-size:13px;line-height:1.55;max-width:92%}
+.msg.customer{background:var(--grey-bg);align-self:flex-start}
+.msg.support{background:var(--blue-soft);align-self:flex-end}
+.msg .who{font-size:11px;font-weight:700;margin-bottom:3px;color:var(--muted)}
+.msg .when{font-size:10.5px;color:var(--faint);margin-top:5px}
+.reply{display:flex;gap:9px;margin-top:10px}
+.reply textarea{flex:1;min-height:74px;resize:vertical;background:var(--panel);border:1px solid var(--border-strong);border-radius:9px;padding:11px 13px;color:var(--text);font-size:13.5px;outline:none;line-height:1.5}
+.reply textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .full{grid-column:1/-1}
+.invoice-table{width:100%;border-collapse:collapse;font-size:13px}
+.invoice-table th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:700;padding:9px 10px;border-bottom:1px solid var(--border)}
+.invoice-table td{padding:10px;border-bottom:1px solid var(--border)}
+.invoice-table tr:last-child td{border-bottom:none}
+.pay-row{display:flex;align-items:center;gap:12px}
+.pay-card{width:44px;height:32px;border-radius:7px;background:linear-gradient(135deg,#1f2937,#111827);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700;flex-shrink:0}
+.muted-note{font-size:12px;color:var(--faint);line-height:1.6}
+.empty-inline{padding:26px 12px;text-align:center;color:var(--muted);font-size:13px}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.stat-line{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:8px 0;border-bottom:1px solid var(--border)}
+.stat-line:last-child{border-bottom:none}
+.stat-line b{font-weight:650}
+.pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 0 4px}
+.pagination .mini{font-size:12.5px;color:var(--muted)}
+@media(max-width:1100px){
+  .dash-grid{grid-template-columns:1fr 1fr}
+  .bill-grid{grid-template-columns:1fr}
+}
+@media(max-width:820px){
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .dash-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .ticket-search{max-width:none;width:100%}
+  .filter-row{flex-direction:column;align-items:stretch}
+}
+@media(max-width:560px){
+  .kpi-grid{grid-template-columns:1fr}
+  .plan-price{font-size:32px}
+  .trial-days{font-size:28px}
+}
+html[data-theme="dark"] .msg.support{background:#17233b}
+html[data-theme="dark"] .msg.customer{background:#1a2334}
+html[data-theme="dark"] .trial-fill{background:linear-gradient(90deg,#6d9bff,#a78bfa)}
+</style>
 </head>
 <body>
 <div class="app">
@@ -351,7 +442,12 @@ html[data-theme="dark"] .empty-inline,html[data-theme="dark"] .empty p{color:var
       <div><b>Hexa</b><span>Admin Board</span></div>
     </div>
     <button class="nav-item active" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Overview</button>
-    <button class="nav-item" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projects<span class="nav-count" id="projCount">0</span></button>
+        <button class="nav-item" data-view="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Tools <span class="nav-count" id="toolCount">240</span></button>
+        <button class="nav-item" data-view="support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>Support <span class="nav-count" id="ticketCount" style="display:none">0</span></button>
+        <button class="nav-item" data-view="billing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Billing</button>
+
+        <div class="side-label">Analytics</div>
+        <button class="nav-item" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projects <span class="nav-count" id="projCount">0</span></button>
     <button class="nav-item" data-view="visitors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 15.2c2.6.3 4.6 2 5.3 4.8"/></svg>Visitors</button>
     <button class="nav-item" data-view="engagement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Engagement</button>
 
@@ -397,9 +493,36 @@ html[data-theme="dark"] .empty-inline,html[data-theme="dark"] .empty p{color:var
     <div id="loadingState" class="loading">Loading your dashboard…</div>
 
     <!-- OVERVIEW -->
-    <section id="view-overview" class="view active">
-      <div id="overviewContent"></div>
-    </section>
+        <section id="view-overview" class="view active">
+          <div id="overviewContent"></div>
+        </section>
+
+        <!-- TOOLS -->
+        <section id="view-tools" class="view">
+          <div class="view-head">
+            <div><h1>Tools &amp; Apps</h1><p class="sub">Every tool and app in your workspace, with live/offline status at a glance.</p></div>
+            <button class="btn btn-dark" data-action="add-tool">+ Add tool</button>
+          </div>
+          <div id="toolsContent"></div>
+        </section>
+
+        <!-- SUPPORT -->
+        <section id="view-support" class="view">
+          <div class="view-head">
+            <div><h1>Support</h1><p class="sub">Tickets raised by users and apps. Reply here — the update appears immediately.</p></div>
+            <button class="btn btn-dark" data-action="new-ticket">+ New ticket</button>
+          </div>
+          <div id="supportContent"></div>
+        </section>
+
+        <!-- BILLING -->
+        <section id="view-billing" class="view">
+          <div class="view-head">
+            <div><h1>Billing</h1><p class="sub">Your plan, payment method and invoices.</p></div>
+            <button class="btn" data-action="open-checkout">Manage plan</button>
+          </div>
+          <div id="billingContent"></div>
+        </section>
 
     <!-- PROJECTS -->
     <section id="view-projects" class="view">
@@ -484,8 +607,8 @@ html[data-theme="dark"] .empty-inline,html[data-theme="dark"] .empty p{color:var
       <div id="termsContent"></div>
     </section>
 
-    <p class="footer-note">Hexa Admin Board · Data is stored in SQLite on the server running <span class="mono">server.py</span>.<br>
-      <a href="#" data-action="goto" data-goto-view="privacy">Privacy Policy</a> · <a href="#" data-action="goto" data-goto-view="terms">Terms &amp; Conditions</a> · Made by Taieson</p>
+    <p class="footer-note">Hexa Admin Board · Data is stored in your database (SQLite locally, Neon Postgres on Vercel).<br>
+          <a href="#" data-action="goto" data-goto-view="privacy">Privacy Policy</a> · <a href="#" data-action="goto" data-goto-view="terms">Terms &amp; Conditions</a> · Made by Taieson</p>
   </main>
 </div>
 
@@ -521,7 +644,690 @@ html[data-theme="dark"] .empty-inline,html[data-theme="dark"] .empty p{color:var
   </div>
 </div>
 
+<!-- NEW TICKET MODAL -->
+<div class="modal-back" id="newTicketModal">
+  <div class="modal modal-wide">
+    <h2>New support ticket</h2>
+    <p class="sub">This simulates a user or app raising a ticket. It appears in Support immediately.</p>
+    <form id="newTicketForm">
+      <div class="form-grid">
+        <div class="field">
+          <label for="ntApp">App / tool *</label>
+          <select id="ntApp" required></select>
+        </div>
+        <div class="field">
+          <label for="ntPriority">Priority</label>
+          <select id="ntPriority"><option>Low</option><option selected>Medium</option><option>High</option></select>
+        </div>
+        <div class="field">
+          <label for="ntName">Customer name *</label>
+          <input id="ntName" placeholder="e.g. Rohit Mehta" required>
+        </div>
+        <div class="field">
+          <label for="ntEmail">Email</label>
+          <input id="ntEmail" type="email" placeholder="name@example.com">
+        </div>
+        <div class="field full">
+          <label for="ntSubject">Subject *</label>
+          <input id="ntSubject" placeholder="e.g. My app keeps crashing" required>
+        </div>
+        <div class="field full">
+          <label for="ntMessage">Message *</label>
+          <textarea id="ntMessage" rows="4" placeholder="Describe the issue…" required></textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-action="close-modal" data-modal="newTicketModal">Cancel</button>
+        <button type="submit" class="btn btn-dark">Create ticket</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- TICKET DETAIL MODAL -->
+<div class="modal-back" id="ticketModal">
+  <div class="modal modal-wide">
+    <div id="ticketBody"></div>
+  </div>
+</div>
+
+<!-- ADD TOOL MODAL -->
+<div class="modal-back" id="toolModal">
+  <div class="modal">
+    <h2>Add a tool</h2>
+    <p class="sub">Add a tool or app to your workspace. It starts as Live until you change its status.</p>
+    <form id="addToolForm">
+      <div class="form-grid">
+        <div class="field full">
+          <label for="toolName">Tool name *</label>
+          <input id="toolName" placeholder="e.g. Invoice Builder" required>
+        </div>
+        <div class="field">
+          <label for="toolCategory">Category</label>
+          <select id="toolCategory">
+            <option>Web</option><option>Mobile</option><option>API</option>
+            <option>Automation</option><option>Data</option><option>Design</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="toolPlan">Plan</label>
+          <select id="toolPlan"><option>Starter</option><option selected>Pro</option><option>Business</option></select>
+        </div>
+        <div class="field full">
+          <label for="toolStatus">Status</label>
+          <select id="toolStatus"><option selected>Live</option><option>Offline</option><option>Maintenance</option></select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-action="close-modal" data-modal="toolModal">Cancel</button>
+        <button type="submit" class="btn btn-dark">Add tool</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-back" id="checkoutModal">
+  <div class="modal">
+    <h2>Subscribe Pro — $10.00/month</h2>
+    <p class="sub">After your 14-day free trial, the plan renews at $10.00 per month. This is a demo checkout — no real payment is taken.</p>
+    <form id="checkoutForm">
+      <div class="form-grid">
+        <div class="field">
+          <label for="coName">Name</label>
+          <input id="coName" placeholder="Your name">
+        </div>
+        <div class="field">
+          <label for="coEmail">Email</label>
+          <input id="coEmail" type="email" placeholder="you@example.com">
+        </div>
+        <div class="field full">
+          <label for="coCard">Card number (demo)</label>
+          <input id="coCard" placeholder="4242 4242 4242 4242" maxlength="19">
+        </div>
+        <div class="field">
+          <label for="coExp">Expiry</label>
+          <input id="coExp" placeholder="12/28" maxlength="5">
+        </div>
+        <div class="field">
+          <label for="coCvc">CVC</label>
+          <input id="coCvc" placeholder="123" maxlength="4">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-action="close-modal" data-modal="checkoutModal">Cancel</button>
+        <button type="submit" class="btn btn-dark">Pay $10.00</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div id="toasts"></div>
+
+<script>
+/* ================= Workspace: tools, support, billing ================= */
+var TOOL_DB = (function () {
+  var seed = 20261226;
+  function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+  var adj = ['Nova','Ultra','Swift','Pixel','Zen','Turbo','Cloud','Prime','Nano','Hyper','Quartz','Echo','Flux','Orbit','Vega','Nimbus','Pulse','Atlas','Blaze','Cobalt'];
+  var noun = ['Analytics','Forms','Shop','Booking','Invoice','Chat','Drive','Mail','Sync','Deploy','Search','Pay','Gate','Lens','Track','Vault','Flow','Kit','Box','Link'];
+  var names = [];
+  while (names.length < 240) {
+    var n = adj[Math.floor(rnd() * adj.length)] + ' ' + noun[Math.floor(rnd() * noun.length)];
+    if (names.indexOf(n) === -1) names.push(n);
+  }
+  var statuses = [];
+  for (var i = 0; i < 214; i++) statuses.push('live');
+  for (var o = 0; o < 18; o++) statuses.push('offline');
+  for (var m = 0; m < 8; m++) statuses.push('maintenance');
+  for (var s = statuses.length - 1; s > 0; s--) { var t = statuses[s], p = Math.floor(rnd() * (s + 1)); statuses[s] = statuses[p]; statuses[p] = t; }
+  var cats = ['Web','Mobile','API','Automation','Data','Design'];
+  var plans = ['Starter','Pro','Business'];
+  var people = ['Asha Verma','Rohit Mehta','Priya Nair','Kabir Singh','Meera Iyer','Arjun Rao','Neha Gupta','Vikram Singh'];
+  return names.map(function (name, idx) {
+    return {
+      id: 'tool_' + (idx + 1),
+      name: name,
+      category: cats[Math.floor(rnd() * cats.length)],
+      status: statuses[idx],
+      plan: plans[Math.floor(rnd() * plans.length)],
+      owner: people[Math.floor(rnd() * people.length)],
+      uptime: Math.round((99.2 + rnd() * 0.8) * 100) / 100,
+      lastCheck: Math.floor(Date.now() / 1000) - Math.floor(rnd() * 7 * 86400),
+      version: 'v' + (1 + Math.floor(rnd() * 3)) + '.' + (1 + Math.floor(rnd() * 9)) + '.' + (Math.floor(rnd() * 9))
+    };
+  });
+})();
+
+try {
+  var rawTools = localStorage.getItem('hexa_custom_tools');
+  if (rawTools) {
+    var arrTools = JSON.parse(rawTools);
+    if (Array.isArray(arrTools)) arrTools.forEach(function (t) { TOOL_DB.push(t); });
+  }
+} catch (e) {}
+
+var TICKET_DB = (function () {
+  function ts(m) { return Math.floor(Date.now() / 1000) - m * 60; }
+  return [
+    { id:'T-1042', app:'Acme Mobile App', customer:'Rohit Mehta', email:'rohit@acme.test', subject:'My app keeps crashing on startup', priority:'High', status:'Open', assignee:'Taieson', created:ts(18), updated:ts(6),
+      messages:[
+        { from:'customer', author:'Rohit Mehta', text:'Hello — since last night my app crashes immediately when I open it. It worked yesterday.', at:ts(18) },
+        { from:'support', author:'Taieson', text:'Thanks for reporting. Could you share your phone model and the app version?', at:ts(14) },
+        { from:'customer', author:'Rohit Mehta', text:'Pixel 7, app 4.2.1. It happens on every launch.', at:ts(7) },
+        { from:'support', author:'Taieson', text:'Got it. We are checking a startup regression in 4.2.1. I will update you within 30 minutes.', at:ts(6) }
+      ] },
+    { id:'T-1041', app:'Billing Dashboard', customer:'Priya Nair', email:'priya@northwind.test', subject:'Invoice export fails for EU customers', priority:'Medium', status:'In progress', assignee:'Taieson', created:ts(45), updated:ts(20),
+      messages:[
+        { from:'customer', author:'Priya Nair', text:'Exporting invoices for EU customers gives an empty PDF. US customers are fine.', at:ts(45) },
+        { from:'support', author:'Taieson', text:'We reproduced it. Looks like the tax-ID validation for Germany. Working on a fix.', at:ts(20) }
+      ] },
+    { id:'T-1040', app:'Workspace', customer:'Asha Verma', email:'asha@acme.test', subject:'How do I change team permissions?', priority:'Low', status:'Resolved', assignee:'Taieson', created:ts(210), updated:ts(90),
+      messages:[
+        { from:'customer', author:'Asha Verma', text:'Can I make one member an admin without changing the workspace owner?', at:ts(210) },
+        { from:'support', author:'Taieson', text:'Yes — Settings → Team → invite member → Admin role. Let me know if it does not show.', at:ts(120) },
+        { from:'customer', author:'Asha Verma', text:'That worked. Thanks!', at:ts(90) }
+      ] },
+    { id:'T-1039', app:'Web App', customer:'Kabir Singh', email:'kabir@build.test', subject:'Dashboard loads slowly on Safari', priority:'Medium', status:'Open', assignee:'Unassigned', created:ts(330), updated:ts(240),
+      messages:[
+        { from:'customer', author:'Kabir Singh', text:'The dashboard takes about 12 seconds to load on Safari 18, but Chrome is fast.', at:ts(330) }
+      ] },
+    { id:'T-1038', app:'Secure App', customer:'Meera Iyer', email:'meera@secure.test', subject:'Two-factor codes not arriving', priority:'High', status:'In progress', assignee:'Taieson', created:ts(440), updated:ts(320),
+      messages:[
+        { from:'customer', author:'Meera Iyer', text:'I enabled 2FA but no SMS codes are arriving for the last hour.', at:ts(440) },
+        { from:'support', author:'Taieson', text:'Checking the SMS provider logs. Try the authenticator app in the meantime.', at:ts(320) }
+      ] },
+    { id:'T-1037', app:'Logo Maker', customer:'Arjun Rao', email:'arjun@creative.test', subject:'Exported PNG has white background', priority:'Low', status:'Resolved', assignee:'Unassigned', created:ts(560), updated:ts(500),
+      messages:[
+        { from:'customer', author:'Arjun Rao', text:'PNG export has a white background instead of transparent.', at:ts(560) },
+        { from:'support', author:'Taieson', text:'Use the PNG (transparent) option in export, not JPG. Fixed a default in 2.4.1.', at:ts(500) }
+      ] },
+    { id:'T-1036', app:'URL Shortener', customer:'Neha Gupta', email:'neha@dma.test', subject:'Links expire after 24 hours', priority:'Medium', status:'Open', assignee:'Unassigned', created:ts(720), updated:ts(700),
+      messages:[
+        { from:'customer', author:'Neha Gupta', text:'We created links with a 30-day expiry but they stop working after one day.', at:ts(720) }
+      ] },
+    { id:'T-1035', app:'Cloud Sync', customer:'Vikram Singh', email:'vikram@corp.test', subject:'Files missing after sync', priority:'High', status:'Open', assignee:'Taieson', created:ts(900), updated:ts(860),
+      messages:[
+        { from:'customer', author:'Vikram Singh', text:'After the sync yesterday, three folders are missing from the web app. The desktop client still has them.', at:ts(900) },
+        { from:'support', author:'Taieson', text:'Checking the sync log for your account now.', at:ts(860) }
+      ] },
+    { id:'T-1034', app:'Forms', customer:'Asha Verma', email:'asha@acme.test', subject:'Form submissions not emailed', priority:'Low', status:'Resolved', assignee:'Unassigned', created:ts(1300), updated:ts(1240),
+      messages:[
+        { from:'customer', author:'Asha Verma', text:'The contact form submissions stopped arriving by email.', at:ts(1300) },
+        { from:'support', author:'Taieson', text:'The SMTP provider had a 2-hour outage. It is back and old submissions were re-sent.', at:ts(1240) }
+      ] }
+  ];
+})();
+
+var BILLING = (function () {
+  var raw = null;
+  try { raw = JSON.parse(localStorage.getItem('hexa_billing') || 'null'); } catch (e) { raw = null; }
+  if (raw && raw.plan) return raw;
+  return { plan: 'pro', status: 'trial', trialStart: Math.floor(Date.now() / 1000) - 3 * 86400, renewal: null, cancelAtPeriodEnd: false };
+})();
+
+var toolsFilter = 'all', toolsQuery = '', toolsPage = 1;
+var ticketFilter = 'all', ticketQuery = '';
+var PAGE_SIZE = 20;
+
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+
+function saveTickets() { lsSet('hexa_tickets', JSON.stringify(TICKET_DB)); }
+function saveBilling() { lsSet('hexa_billing', JSON.stringify(BILLING)); }
+
+(function restoreTickets() {
+  try {
+    var raw = lsGet('hexa_tickets');
+    if (raw) {
+      var arr = JSON.parse(raw);
+      if (Array.isArray(arr) && arr.length) {
+        TICKET_DB.length = 0;
+        arr.forEach(function (t) { TICKET_DB.push(t); });
+      }
+    }
+  } catch (e) {}
+})();
+
+function ticketCounts() {
+  var c = { total: TICKET_DB.length, open: 0, progress: 0, resolved: 0 };
+  TICKET_DB.forEach(function (t) {
+    if (t.status === 'Resolved') c.resolved++;
+    else if (t.status === 'In progress') c.progress++;
+    else c.open++;
+  });
+  return c;
+}
+
+function billingDays() {
+  if (BILLING.status === 'active') return null;
+  var end = (BILLING.trialStart || Math.floor(Date.now() / 1000)) + 14 * 86400;
+  return Math.max(0, Math.ceil((end - Date.now() / 1000) / 86400));
+}
+
+function billingStatusPill() {
+  var d = billingDays();
+  if (BILLING.status === 'active') return '<span class="pill ok">Active</span>';
+  if (d > 0) return '<span class="pill info">Free trial</span>';
+  return '<span class="pill danger">Trial ended</span>';
+}
+
+function billingRenewText() {
+  if (BILLING.status === 'active' && BILLING.renewal) {
+    return 'Renews ' + new Date(BILLING.renewal * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  var d = billingDays();
+  if (d > 0) return 'Trial ends in ' + d + ' day' + (d === 1 ? '' : 's') + ' · then $10.00/month';
+  return 'Trial ended · renew to keep access';
+}
+
+function updateWorkspaceBadges() {
+  var d = document.getElementById('toolCount');
+  if (d) d.textContent = String(TOOL_DB.length);
+  var t = document.getElementById('ticketCount');
+  if (t) { var n = ticketCounts().open; t.textContent = String(n); t.style.display = n ? '' : 'none'; }
+}
+
+function toolStatusLabel(s) {
+  return s === 'live' ? 'Live' : (s === 'offline' ? 'Offline' : 'Maintenance');
+}
+
+function renderTools() {
+  var box = document.getElementById('toolsContent');
+  if (!box) return;
+  var total = TOOL_DB.length;
+  var live = TOOL_DB.filter(function (t) { return t.status === 'live'; }).length;
+  var offline = TOOL_DB.filter(function (t) { return t.status === 'offline'; }).length;
+  var maint = TOOL_DB.filter(function (t) { return t.status === 'maintenance'; }).length;
+
+  var filtered = TOOL_DB.filter(function (t) {
+    if (toolsFilter !== 'all' && t.status !== toolsFilter) return false;
+    if (toolsQuery) {
+      var q = toolsQuery.toLowerCase();
+      if (t.name.toLowerCase().indexOf(q) === -1 && t.category.toLowerCase().indexOf(q) === -1 && t.owner.toLowerCase().indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+
+  var pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (toolsPage > pages) toolsPage = pages;
+  if (toolsPage < 1) toolsPage = 1;
+  var start = (toolsPage - 1) * PAGE_SIZE;
+  var rows = filtered.slice(start, start + PAGE_SIZE).map(function (t) {
+    return '<tr>' +
+      '<td><div class="tool-name">' + esc(t.name) + '</div><div class="tool-sub">' + esc(t.category) + ' · ' + esc(t.plan) + ' plan</div></td>' +
+      '<td><span class="pill ' + t.status + '">' + toolStatusLabel(t.status) + '</span><div class="tool-sub">checked ' + ago(t.lastCheck) + '</div></td>' +
+      '<td>' + t.uptime.toFixed(2) + '%<div class="tool-sub">' + esc(t.version) + '</div></td>' +
+      '<td>' + esc(t.owner) + '</td>' +
+      '<td><div class="row-actions"><button class="btn btn-small" data-action="tool-details" data-tool-id="' + t.id + '">Details</button><button class="btn btn-small" data-action="tool-restart" data-tool-id="' + t.id + '">Restart</button></div></td>' +
+      '</tr>';
+  }).join('');
+
+  if (!rows) rows = '<tr><td colspan="5" style="padding:34px 12px;text-align:center;color:var(--muted)">No tools match your filter.</td></tr>';
+
+  var paging = '';
+  if (filtered.length > PAGE_SIZE) {
+    paging = '<div class="pagination"><span class="mini">Showing ' + start + '–' + Math.min(start + PAGE_SIZE, filtered.length) + ' of ' + filtered.length + ' tools</span><div>' +
+      '<button class="btn btn-small" data-tool-page="' + (toolsPage - 1) + '"' + (toolsPage === 1 ? ' disabled' : '') + '>← Previous</button>' +
+      '<span class="mini" style="margin:0 10px">Page ' + toolsPage + ' of ' + pages + '</span>' +
+      '<button class="btn btn-small" data-tool-page="' + (toolsPage + 1) + '"' + (toolsPage === pages ? ' disabled' : '') + '>Next →</button>' +
+      '</div></div>';
+  }
+
+  box.innerHTML =
+    '<div class="kpi-grid">' +
+      '<div class="kpi-card"><div class="kpi-icon">🧰</div><div><div class="kpi-label">Total tools</div><div class="kpi-value">' + total + '</div><div class="kpi-note">Every app and tool in the workspace</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-icon">🟢</div><div><div class="kpi-label">Live</div><div class="kpi-value">' + live + '</div><div class="kpi-note">' + Math.round(live / total * 100) + '% of all tools</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-icon">🔴</div><div><div class="kpi-label">Offline</div><div class="kpi-value">' + offline + '</div><div class="kpi-note">Need attention or a restart</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-icon">🟠</div><div><div class="kpi-label">Maintenance</div><div class="kpi-value">' + maint + '</div><div class="kpi-note">Scheduled or in progress</div></div></div>' +
+    '</div>' +
+    '<div class="card" style="padding:16px 20px 8px">' +
+      '<div class="filter-row">' +
+        '<button class="chip-btn' + (toolsFilter === 'all' ? ' active' : '') + '" data-tool-filter="all">All · ' + total + '</button>' +
+        '<button class="chip-btn' + (toolsFilter === 'live' ? ' active' : '') + '" data-tool-filter="live">Live · ' + live + '</button>' +
+        '<button class="chip-btn' + (toolsFilter === 'offline' ? ' active' : '') + '" data-tool-filter="offline">Offline · ' + offline + '</button>' +
+        '<button class="chip-btn' + (toolsFilter === 'maintenance' ? ' active' : '') + '" data-tool-filter="maintenance">Maintenance · ' + maint + '</button>' +
+        '<input id="toolsSearch" class="search-box ticket-search" placeholder="Search tools, owner or category…" value="' + esc(toolsQuery) + '">' +
+      '</div>' +
+      '<div class="table-wrap"><table class="tool-table"><thead><tr><th>Tool</th><th>Status</th><th>Uptime</th><th>Owner</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      paging +
+    '</div>';
+
+  var hadFocus = document.activeElement && document.activeElement.id === 'toolsSearch';
+  var si = document.getElementById('toolsSearch');
+  if (si) { si.value = toolsQuery; if (hadFocus) si.focus(); }
+  updateWorkspaceBadges();
+}
+
+function renderSupport() {
+  var box = document.getElementById('supportContent');
+  if (!box) return;
+  var c = ticketCounts();
+  var list = TICKET_DB.slice().sort(function (a, b) { return b.updated - a.updated; });
+  if (ticketFilter !== 'all') {
+    list = list.filter(function (t) {
+      if (ticketFilter === 'open') return t.status === 'Open';
+      if (ticketFilter === 'progress') return t.status === 'In progress';
+      if (ticketFilter === 'resolved') return t.status === 'Resolved';
+      return true;
+    });
+  }
+  if (ticketQuery) {
+    var q = ticketQuery.toLowerCase();
+    list = list.filter(function (t) {
+      return t.subject.toLowerCase().indexOf(q) !== -1 || t.customer.toLowerCase().indexOf(q) !== -1 || t.id.toLowerCase().indexOf(q) !== -1;
+    });
+  }
+  var rows = list.map(function (t) {
+    var st = t.status === 'Resolved' ? 'ok' : (t.status === 'In progress' ? 'info' : 'maintenance');
+    var pr = t.priority === 'High' ? 'danger' : 'info';
+    return '<tr class="ticket-row" data-action="open-ticket" data-ticket-id="' + t.id + '">' +
+      '<td><div class="ticket-id">' + esc(t.id) + '</div></td>' +
+      '<td class="ticket-main"><div class="ticket-subject ellipsis">' + esc(t.subject) + '</div><div class="ticket-app">' + esc(t.customer) + ' · ' + esc(t.app) + '</div></td>' +
+      '<td><span class="pill ' + pr + '">' + esc(t.priority) + '</span></td>' +
+      '<td><span class="pill ' + st + '">' + esc(t.status) + '</span></td>' +
+      '<td>' + ago(t.updated) + '</td>' +
+      '<td><button class="btn btn-small" data-action="open-ticket" data-ticket-id="' + t.id + '">Open</button></td>' +
+      '</tr>';
+  }).join('');
+
+  if (!rows) rows = '<tr><td colspan="6" style="padding:34px 12px;text-align:center;color:var(--muted)">No tickets match this filter.</td></tr>';
+
+  box.innerHTML =
+    '<div class="kpi-grid">' +
+      '<div class="kpi-card"><div class="kpi-icon">🎟️</div><div><div class="kpi-label">Open tickets</div><div class="kpi-value">' + c.open + '</div><div class="kpi-note">Waiting for a reply or fix</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-icon">🕒</div><div><div class="kpi-label">In progress</div><div class="kpi-value">' + c.progress + '</div><div class="kpi-note">Someone is working on them</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-icon">✅</div><div><div class="kpi-label">Resolved</div><div class="kpi-value">' + c.resolved + '</div><div class="kpi-note">Closed this period</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-icon">📦</div><div><div class="kpi-label">Total tickets</div><div class="kpi-value">' + c.total + '</div><div class="kpi-note">All time in this workspace</div></div></div>' +
+    '</div>' +
+    '<div class="card" style="padding:16px 20px 8px">' +
+      '<div class="filter-row">' +
+        '<button class="chip-btn' + (ticketFilter === 'all' ? ' active' : '') + '" data-ticket-filter="all">All · ' + c.total + '</button>' +
+        '<button class="chip-btn' + (ticketFilter === 'open' ? ' active' : '') + '" data-ticket-filter="open">Open · ' + c.open + '</button>' +
+        '<button class="chip-btn' + (ticketFilter === 'progress' ? ' active' : '') + '" data-ticket-filter="progress">In progress · ' + c.progress + '</button>' +
+        '<button class="chip-btn' + (ticketFilter === 'resolved' ? ' active' : '') + '" data-ticket-filter="resolved">Resolved · ' + c.resolved + '</button>' +
+        '<input id="ticketSearch" class="search-box ticket-search" placeholder="Search tickets…" value="' + esc(ticketQuery) + '">' +
+      '</div>' +
+      '<div class="table-wrap"><table class="tool-table"><thead><tr><th>Ticket</th><th>Customer / app</th><th>Priority</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '</div>';
+
+  var hadFocus = document.activeElement && document.activeElement.id === 'ticketSearch';
+  var ti = document.getElementById('ticketSearch');
+  if (ti) { ti.value = ticketQuery; if (hadFocus) ti.focus(); }
+  updateWorkspaceBadges();
+}
+
+function renderBilling() {
+  var box = document.getElementById('billingContent');
+  if (!box) return;
+  var d = billingDays();
+  var isActive = BILLING.status === 'active';
+  var pct = d === null ? 100 : Math.round((14 - d) / 14 * 100);
+  var primaryLabel = isActive ? 'Manage plan' : (d > 0 ? 'Subscribe · $10.00/month' : 'Renew · $10.00/month');
+
+  box.innerHTML =
+    '<div class="bill-grid">' +
+      '<div class="card">' +
+        '<div class="bill-top"><span class="badge blue">Pro Plan</span>' + billingStatusPill() + '</div>' +
+        '<h2 style="font-size:20px;font-weight:650;margin:16px 0 2px">Pro — everything you need</h2>' +
+        '<div class="plan-price">$10.00<span>/ month</span></div>' +
+        '<p class="plan-desc">All tools, unlimited workspace members and priority support. Cancel anytime from this page.</p>' +
+        '<div class="trial-track"><i class="trial-fill" style="width:' + pct + '%"></i></div>' +
+        '<div class="trial-meta"><span>Trial progress</span><span>' + (d === null ? 'Active' : d + ' days left') + '</span></div>' +
+        (d === null
+          ? '<div class="trial-days">Active<span> · renews ' + new Date(BILLING.renewal * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + '</span></div>'
+          : '<div class="trial-days">' + d + '<span> days left</span></div>') +
+        '<p class="muted-note" style="margin:8px 0 0">' + billingRenewText() + '</p>' +
+        '<div class="plan-actions">' +
+          '<button class="btn btn-dark" data-action="open-checkout">' + primaryLabel + '</button>' +
+          '<button class="btn" data-action="cancel-plan">Cancel subscription</button>' +
+        '</div>' +
+        '<div class="divider"></div>' +
+        '<div style="font-weight:650;font-size:13.5px;margin-bottom:10px">What is included</div>' +
+        '<ul class="check-list">' +
+          '<li><i>✓</i><span>All 240+ tools and apps in your workspace</span></li>' +
+          '<li><i>✓</i><span>Unlimited team members and seats</span></li>' +
+          '<li><i>✓</i><span>Support tickets with a response under 2 hours</span></li>' +
+          '<li><i>✓</i><span>Usage and billing history in one place</span></li>' +
+        '</ul>' +
+      '</div>' +
+      '<div>' +
+        '<div class="card">' +
+          '<div class="card-head"><div><h3>Payment method</h3><p>Used for the monthly renewal</p></div></div>' +
+          '<div class="pay-row"><div class="pay-card">VISA</div><div style="min-width:0"><b>Ashim Kumar</b><div class="tool-sub">•••• 4242 · Expires 12/28</div></div></div>' +
+          '<div class="plan-actions" style="margin:14px 0 0"><button class="btn" data-action="update-card">Update card</button></div>' +
+        '</div>' +
+        '<div class="card" style="margin-top:14px">' +
+          '<div class="card-head"><div><h3>Billing history</h3><p>Latest invoices</p></div></div>' +
+          '<table class="invoice-table"><thead><tr><th>Invoice</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody>' +
+            '<tr><td>INV-2026-015</td><td>25 Nov 2026</td><td>$10.00</td><td><span class="pill ok">Paid</span></td></tr>' +
+            '<tr><td>INV-2026-014</td><td>25 Oct 2026</td><td>$10.00</td><td><span class="pill ok">Paid</span></td></tr>' +
+            '<tr><td>INV-2026-013</td><td>25 Sep 2026</td><td>$0.00</td><td><span class="pill info">Trial</span></td></tr>' +
+          '</tbody></table>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+function openModal(id) {
+  var m = document.getElementById(id);
+  if (m) m.classList.add('open');
+}
+
+function closeModal(id) {
+  var m = document.getElementById(id);
+  if (m) m.classList.remove('open');
+}
+
+function openNewTicket() {
+  var sel = document.getElementById('ntApp');
+  if (sel) {
+    sel.innerHTML = TOOL_DB.slice(0, 120).map(function (t) {
+      return '<option value="' + esc(t.name) + '">' + esc(t.name) + '</option>';
+    }).join('') + '<option value="Other app">Other app</option>';
+  }
+  var f = document.getElementById('newTicketForm');
+  if (f) f.reset();
+  openModal('newTicketModal');
+  setTimeout(function () { var n = document.getElementById('ntName'); if (n) n.focus(); }, 50);
+}
+
+function openTicket(id) {
+  var t = TICKET_DB.filter(function (x) { return x.id === id; })[0];
+  var body = document.getElementById('ticketBody');
+  if (!t || !body) return;
+  var st = t.status === 'Resolved' ? 'ok' : (t.status === 'In progress' ? 'info' : 'maintenance');
+  var pr = t.priority === 'High' ? 'danger' : 'info';
+  var msgs = t.messages.map(function (m) {
+    return '<div class="msg ' + (m.from === 'support' ? 'support' : 'customer') + '"><div class="who">' + esc(m.author) + (m.from === 'support' ? ' · Support' : '') + '</div><div>' + esc(m.text) + '</div><div class="when">' + new Date(m.at * 1000).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + '</div></div>';
+  }).join('');
+  body.innerHTML =
+    '<div class="bill-top"><div><h2 style="font-size:19px;font-weight:650">' + esc(t.id) + ' · ' + esc(t.subject) + '</h2>' +
+    '<p class="muted-note">' + esc(t.customer) + (t.email ? ' · ' + esc(t.email) : '') + ' · ' + esc(t.app) + '</p></div>' +
+    '<div style="display:flex;gap:7px;flex-wrap:wrap"><span class="pill ' + pr + '">' + esc(t.priority) + '</span><span class="pill ' + st + '">' + esc(t.status) + '</span></div></div>' +
+    '<div class="divider"></div>' +
+    '<div class="thread">' + msgs + '</div>' +
+    '<div style="margin-top:14px"><label for="replyText" style="font-size:12.5px;font-weight:600">Reply to ' + esc(t.customer) + '</label>' +
+    '<div class="reply"><textarea id="replyText" placeholder="Write a reply…"></textarea><button class="btn btn-dark" data-action="reply-ticket" data-ticket-id="' + t.id + '">Send reply</button></div>' +
+    '<div class="plan-actions" style="margin:14px 0 0">' +
+      '<select class="search-box" id="ticketStatusSelect" data-ticket-id="' + t.id + '" style="max-width:220px">' +
+        '<option value="Open"' + (t.status === 'Open' ? ' selected' : '') + '>Open</option>' +
+        '<option value="In progress"' + (t.status === 'In progress' ? ' selected' : '') + '>In progress</option>' +
+        '<option value="Resolved"' + (t.status === 'Resolved' ? ' selected' : '') + '>Resolved</option>' +
+      '</select>' +
+      '<button class="btn" data-action="close-modal" data-modal="ticketModal">Close</button>' +
+    '</div></div>';
+  openModal('ticketModal');
+}
+
+function submitReply(id) {
+  var t = TICKET_DB.filter(function (x) { return x.id === id; })[0];
+  var ta = document.getElementById('replyText');
+  if (!t || !ta) return;
+  var text = ta.value.trim();
+  if (!text) { toast('Write a reply first.', 'err'); return; }
+  t.messages.push({ from: 'support', author: 'Taieson', text: text, at: Math.floor(Date.now() / 1000) });
+  if (t.status === 'Open') t.status = 'In progress';
+  t.updated = Math.floor(Date.now() / 1000);
+  saveTickets();
+  closeModal('ticketModal');
+  toast('Reply sent to ' + t.customer + '.');
+  renderSupport();
+  renderOverview();
+}
+
+function setTicketStatus(id, status) {
+  var t = TICKET_DB.filter(function (x) { return x.id === id; })[0];
+  if (!t) return;
+  t.status = status;
+  t.updated = Math.floor(Date.now() / 1000);
+  saveTickets();
+  renderSupport();
+  renderOverview();
+  toast('Ticket ' + id + ' is now ' + status + '.');
+}
+
+function createTicket(e) {
+  e.preventDefault();
+  var name = document.getElementById('ntName').value.trim();
+  var subject = document.getElementById('ntSubject').value.trim();
+  var message = document.getElementById('ntMessage').value.trim();
+  if (!name || !subject || !message) return;
+  var app = document.getElementById('ntApp').value || 'Other app';
+  var priority = document.getElementById('ntPriority').value;
+  var email = document.getElementById('ntEmail').value.trim();
+  var now = Math.floor(Date.now() / 1000);
+  var id = 'T-' + (1043 + TICKET_DB.length);
+  TICKET_DB.push({
+    id: id, app: app, customer: name, email: email, subject: subject, priority: priority,
+    status: 'Open', assignee: 'Unassigned', created: now, updated: now,
+    messages: [{ from: 'customer', author: name, text: message, at: now }]
+  });
+  saveTickets();
+  closeModal('newTicketModal');
+  toast('Ticket ' + id + ' created. It is now in Support.');
+  renderSupport();
+  renderOverview();
+}
+
+function openToolModal() {
+  var f = document.getElementById('addToolForm');
+  if (f) f.reset();
+  openModal('toolModal');
+}
+
+function addTool(e) {
+  e.preventDefault();
+  var name = document.getElementById('toolName').value.trim();
+  if (!name) return;
+  var last = TOOL_DB[TOOL_DB.length - 1];
+  var num = 1;
+  if (last && last.id.indexOf('tool_') === 0) num = parseInt(last.id.split('_')[1], 10) + 1;
+  TOOL_DB.push({
+    id: 'tool_' + num,
+    name: name,
+    category: document.getElementById('toolCategory').value,
+    status: document.getElementById('toolStatus').value.toLowerCase(),
+    plan: document.getElementById('toolPlan').value,
+    owner: 'Unassigned',
+    uptime: 99.9,
+    lastCheck: Math.floor(Date.now() / 1000),
+    version: 'v1.0.0'
+      });
+      try {
+        var rawC = localStorage.getItem('hexa_custom_tools');
+        var arrC = rawC ? JSON.parse(rawC) : [];
+        arrC.push(TOOL_DB[TOOL_DB.length - 1]);
+        localStorage.setItem('hexa_custom_tools', JSON.stringify(arrC));
+      } catch (e) {}
+      closeModal('toolModal');
+  toast('Tool added. Total tools: ' + TOOL_DB.length + '.');
+  renderTools();
+  renderOverview();
+}
+
+function restartTool(id) {
+  var t = TOOL_DB.filter(function (x) { return x.id === id; })[0];
+  if (!t) return;
+  t.status = t.status === 'live' ? 'maintenance' : 'live';
+  t.lastCheck = Math.floor(Date.now() / 1000);
+  toast(t.name + ' is now ' + toolStatusLabel(t.status).toLowerCase() + '.');
+  renderTools();
+  renderOverview();
+}
+
+function toolDetails(id) {
+  var t = TOOL_DB.filter(function (x) { return x.id === id; })[0];
+  if (!t) return;
+  toast(t.name + ' · ' + toolStatusLabel(t.status) + ' · uptime ' + t.uptime.toFixed(2) + '% · owner ' + t.owner + ' · ' + t.version);
+}
+
+function openCheckout() { openModal('checkoutModal'); }
+
+function submitCheckout(e) {
+  e.preventDefault();
+  var card = document.getElementById('coCard').value.replace(/\s+/g, '');
+  if (card.length < 15) { toast('Enter a demo card number (at least 15 digits).', 'err'); return; }
+  BILLING.status = 'active';
+  BILLING.renewal = Math.floor(Date.now() / 1000) + 30 * 86400;
+  BILLING.cancelAtPeriodEnd = false;
+  saveBilling();
+  closeModal('checkoutModal');
+  toast('Payment successful (demo). Pro is now active.');
+  renderBilling();
+  renderOverview();
+}
+
+function cancelPlan() {
+  if (!confirm('Cancel the Pro subscription? You keep access until the end of the current period.')) return;
+  BILLING.status = BILLING.status === 'active' ? 'active' : 'trial';
+  BILLING.cancelAtPeriodEnd = true;
+  saveBilling();
+  renderBilling();
+  renderOverview();
+  toast('Cancellation scheduled for the end of the period.');
+}
+
+function updateWorkspaceBadges() {
+  var d = document.getElementById('toolCount');
+  if (d) d.textContent = String(TOOL_DB.length);
+  var t = document.getElementById('ticketCount');
+  if (t) { var n = ticketCounts().open; t.textContent = String(n); t.style.display = n ? '' : 'none'; }
+}
+
+document.addEventListener('click', function (e) {
+  var bf = e.target.closest('[data-tool-filter]');
+  if (bf) { toolsFilter = bf.dataset.toolFilter; toolsPage = 1; renderTools(); return; }
+  var tf = e.target.closest('[data-ticket-filter]');
+  if (tf) { ticketFilter = tf.dataset.ticketFilter; ticketQuery = ''; var s = document.getElementById('ticketSearch'); if (s) s.value = ''; renderSupport(); return; }
+  var tp = e.target.closest('[data-tool-page]');
+  if (tp) { toolsPage = parseInt(tp.dataset.toolPage, 10) || 1; renderTools(); return; }
+});
+
+document.addEventListener('input', function (e) {
+  if (e.target.id === 'toolsSearch') { toolsQuery = e.target.value; toolsPage = 1; renderTools(); }
+  if (e.target.id === 'ticketSearch') { ticketQuery = e.target.value; renderSupport(); }
+});
+
+document.addEventListener('change', function (e) {
+  if (e.target.id === 'ticketStatusSelect') setTicketStatus(e.target.dataset.ticketId, e.target.value);
+});
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    var open = document.querySelector('.modal-back.open');
+    if (open) open.classList.remove('open');
+  }
+});
+
+document.addEventListener('click', function (e) {
+  if (e.target.classList && e.target.classList.contains('modal-back')) e.target.classList.remove('open');
+});
+
+document.getElementById('newTicketForm').addEventListener('submit', createTicket);
+document.getElementById('addToolForm').addEventListener('submit', addTool);
+document.getElementById('checkoutForm').addEventListener('submit', submitCheckout);
+</script>
 
 <script>
 /* ================= Hexa Admin Board — dashboard ================= */
@@ -643,7 +1449,8 @@ function apiPost(path, body) {
 
 /* ---------- navigation ---------- */
 var NAV = [
-  ['overview', 'Overview'], ['projects', 'Projects'], ['visitors', 'Visitors'],
+  ['overview', 'Overview'], ['tools', 'Tools'], ['support', 'Support'], ['billing', 'Billing'],
+  ['projects', 'Projects'], ['visitors', 'Visitors'],
   ['engagement', 'Engagement'], ['feedback', 'Feedback'], ['errors', 'Errors'],
   ['activity', 'Activity'], ['integration', 'Connect Code'], ['settings', 'Settings'],
   ['privacy', 'Privacy'], ['terms', 'Terms']
@@ -686,7 +1493,21 @@ document.addEventListener('click', function (e) {
   else if (action === 'resolve-feedback') resolveFeedback(parseInt(el.dataset.feedbackId, 10), el.dataset.resolved === '1');
   else if (action === 'rotate-track') rotateTrackId();
   else if (action === 'export-visitors') exportVisitorsCSV();
-});
+    else if (action === 'new-ticket') openNewTicket();
+    else if (action === 'add-tool') openToolModal();
+    else if (action === 'open-ticket') openTicket(el.dataset.ticketId);
+    else if (action === 'tool-details') toolDetails(el.dataset.toolId);
+    else if (action === 'tool-restart') restartTool(el.dataset.toolId);
+    else if (action === 'open-checkout') openCheckout();
+    else if (action === 'reply-ticket') submitReply(el.dataset.ticketId);
+    else if (action === 'cancel-plan') cancelPlan();
+    else if (action === 'update-card') toast('Payment method updated (demo).');
+    else if (action === 'close-modal') {
+      var mid = el.dataset.modal;
+      if (mid) closeModal(mid);
+      else { var op = document.querySelector('.modal-back.open'); if (op) op.classList.remove('open'); }
+    }
+  });
 
 /* ---------- loading ---------- */
 function setBackendError(err) {
@@ -769,9 +1590,12 @@ function renderEverything() {
   renderFeedback();
   renderErrors();
   renderActivity();
-  renderIntegration();
-  renderSettings();
-    if (!$('#privacyContent') || !$('#privacyContent').children.length) renderPrivacy();
+    renderIntegration();
+    renderSettings();
+    renderTools();
+    renderSupport();
+    renderBilling();
+      if (!$('#privacyContent') || !$('#privacyContent').children.length) renderPrivacy();
     if (!$('#termsContent') || !$('#termsContent').children.length) renderTerms();
     updateBadges();
     requestAnimationFrame(drawChart);
@@ -843,7 +1667,6 @@ function barsHtml(rows, unitLabel) {
 /* ---------- overview ---------- */
 function renderOverview() {
   var box = $('#overviewContent');
-  var p = project();
   if (!loaded) return;
   if (!backendOk) {
     box.innerHTML = '<div class="empty"><h3>The dashboard server is not running</h3>' +
@@ -853,53 +1676,78 @@ function renderOverview() {
       '<button class="btn btn-dark" data-action="reload-page">↻ Retry connection</button></div>';
     return;
   }
-  if (!p) { box.innerHTML = noProjectState(); return; }
-  var s = stats || { pageviews: 0, unique_visitors: 0, avg_duration_sec: 0, bounce_rate: 0, avg_scroll_pct: 0, clicks: 0, errors: 0, feedback: 0, series: [], top_pages: [], devices: [], referrers: [] };
-  var rangeLabel = currentRange === '24h' ? 'last 24 hours' : currentRange === '30d' ? 'last 30 days' : 'last 7 days';
-  var errOpen = errorsData.errors.length;
 
-  box.innerHTML =
-    '<div class="view-head"><div><h1>' + esc(p.name) + '</h1>' +
-      '<p class="sub">' + esc(p.url || 'No URL set') + (p.platform ? ' · ' + esc(p.platform) : '') + ' · showing ' + rangeLabel + '</p></div>' +
-      '<div class="segmented" id="rangeSeg">' +
-        segBtn('24h', '24H') + segBtn('7d', '7D') + segBtn('30d', '30D') +
-      '</div></div>' +
-    notConnectedBanner(p) +
-    '<div class="stats-grid">' +
-      statCard('Pageviews', fmt(s.pageviews), 'in the selected range') +
-      statCard('Unique visitors', fmt(s.unique_visitors), 'distinct visitor IDs') +
-      statCard('Avg. time on page', dur(s.avg_duration_sec), 'from page-exit events') +
-      statCard('Bounce rate', s.sessions ? (s.bounce_rate + '%') : '—', s.sessions ? (s.sessions + ' sessions') : 'no sessions yet') +
-    '</div>' +
-    '<div class="mini-grid">' +
-      miniStat(fmt(s.clicks), 'link / button clicks', 'engagement') +
-      miniStat(fmt(s.avg_scroll_pct) + '%', 'avg. scroll depth', 'engagement') +
-      miniStat(String(errOpen), 'error types open', 'errors') +
-      miniStat(fmt(s.feedback), 'feedback submissions', 'feedback') +
-    '</div>' +
-    '<div class="grid-main">' +
-      '<div class="card"><div class="card-head"><div><h3>Pageviews</h3><p>Per ' + (currentRange === '24h' ? 'hour' : 'day') + '</p></div></div>' +
-        chartAreaHtml(s.series) + '</div>' +
-      '<div class="card"><div class="card-head"><div><h3>Devices</h3><p>From real visitor user-agents</p></div></div>' +
-        barsHtml(s.devices) +
-        '<div style="border-top:1px solid #f3f4f6;margin-top:14px;padding-top:14px"><div class="card-head" style="margin-bottom:10px"><div><h3 style="font-size:13.5px">Top referrers</h3></div></div>' +
-        referrersHtml(s.referrers) + '</div></div>' +
-    '</div>' +
-    '<div class="grid-2">' +
-      '<div class="card"><div class="card-head"><div><h3>Top pages</h3><p>Most viewed pages on your site</p></div></div>' + topPagesHtml(s.top_pages) + '</div>' +
-      '<div class="card"><div class="card-head"><div><h3>Recent activity</h3><p>Latest events received</p></div><button class="btn btn-small" data-action="goto" data-goto-view="activity">View all</button></div>' +
-        activityListHtml(activityData.slice(0, 6)) + '</div>' +
+  var tools = TOOL_DB;
+  var live = tools.filter(function (t) { return t.status === 'live'; }).length;
+  var offline = tools.filter(function (t) { return t.status === 'offline'; }).length;
+  var maint = tools.filter(function (t) { return t.status === 'maintenance'; }).length;
+  var tc = ticketCounts();
+  var days = billingDays();
+  var hour = new Date().getHours();
+  var greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  var dateStr = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  var p = project();
+
+  var latest = TICKET_DB.slice().sort(function (a, b) { return b.updated - a.updated; }).slice(0, 4);
+  var ticketRows = latest.map(function (t) {
+    var st = t.status === 'Resolved' ? 'ok' : (t.status === 'In progress' ? 'info' : 'maintenance');
+    var pr = t.priority === 'High' ? 'danger' : 'info';
+    return '<div style="padding:10px 0;border-bottom:1px solid var(--border)">' +
+      '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">' +
+      '<div style="min-width:0"><div style="font-weight:600;font-size:13.5px;line-height:1.4">' + esc(t.subject) + '</div>' +
+      '<div class="tool-sub">' + esc(t.id) + ' · ' + esc(t.customer) + ' · ' + esc(t.app) + '</div></div>' +
+      '<div style="display:flex;gap:6px;flex-shrink:0"><span class="pill ' + pr + '">' + esc(t.priority) + '</span><span class="pill ' + st + '">' + esc(t.status) + '</span></div>' +
+      '</div></div>';
+  }).join('');
+
+  var attention = [];
+  if (offline) attention.push('<div class="stat-line"><span>' + offline + ' offline</span><span class="pill offline">Offline</span></div>');
+  if (maint) attention.push('<div class="stat-line"><span>' + maint + ' in maintenance</span><span class="pill maintenance">Maintenance</span></div>');
+  if (!attention.length) attention.push('<div class="stat-line"><span>All systems operational</span><span class="pill ok">Healthy</span></div>');
+
+  var billingCard =
+    '<div class="card">' +
+      '<div class="card-head"><div><h3>Subscription</h3><p>Pro Plan · $10.00 / month</p></div>' + billingStatusPill() + '</div>' +
+      (days === null
+        ? '<div class="trial-days">Active<span> · renews ' + new Date(BILLING.renewal * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + '</span></div>'
+        : '<div class="trial-days">' + days + '<span> days left</span></div>') +
+      '<p class="muted-note">' + billingRenewText() + '</p>' +
+      '<div class="plan-actions"><button class="btn btn-dark" data-action="open-checkout">' + (days === null ? 'Manage plan' : 'Subscribe · $10/month') + '</button></div>' +
     '</div>';
 
-  var seg = $('#rangeSeg');
-  if (seg) seg.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-range]'); if (!b) return;
-    currentRange = b.dataset.range;
-    storeSet('hexa_range', currentRange);
-    loadAll(false);
-  });
-}
-function segBtn(v, label) {
+  box.innerHTML =
+    '<div class="view-head"><div><h1>' + greet + ', Ashim</h1><p class="sub">' + dateStr + ' · Here is the current state of your workspace.</p></div>' +
+    '<div class="head-actions"><button class="btn" data-action="new-ticket">+ New ticket</button><button class="btn btn-dark" data-action="add-tool">+ Add tool</button></div></div>' +
+    '<div class="kpi-grid">' +
+      '<div class="kpi-card"><div class="kpi-icon">🧰</div><div><div class="kpi-label">Tools</div><div class="kpi-value">' + tools.length + '</div><div class="kpi-note">' + offline + ' offline · ' + maint + ' maintenance</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-icon">🟢</div><div><div class="kpi-label">Live tools</div><div class="kpi-value">' + live + '</div><div class="kpi-note">' + Math.round(live / tools.length * 100) + '% of your workspace</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-icon">🎟️</div><div><div class="kpi-label">Open tickets</div><div class="kpi-value">' + tc.open + '</div><div class="kpi-note">' + tc.progress + ' in progress · ' + tc.resolved + ' resolved</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-icon">💳</div><div><div class="kpi-label">Billing</div><div class="kpi-value">' + (days === null ? 'Active' : days + 'd') + '</div><div class="kpi-note">' + (days === null ? 'Renews monthly' : 'Free trial · then $10/month') + '</div></div></div>' +
+    '</div>' +
+    '<div class="dash-grid">' +
+      '<div class="card"><div class="card-head"><div><h3>Platform health</h3><p>Live, offline and in maintenance</p></div></div>' +
+        '<div class="stat-line"><span>Live tools</span><b>' + live + '</b></div>' +
+        '<div class="stat-line"><span>Offline</span><b>' + offline + '</b></div>' +
+        '<div class="stat-line"><span>Maintenance</span><b>' + maint + '</b></div>' +
+        '<div class="divider"></div>' +
+        '<div style="font-weight:650;font-size:13px;margin-bottom:6px">Needs attention</div>' +
+        attention.join('') +
+      '</div>' +
+      '<div class="card"><div class="card-head"><div><h3>Latest tickets</h3><p>Newest support requests</p></div><button class="btn btn-small" data-action="goto" data-goto-view="support">View all</button></div>' +
+        (ticketRows || '<div class="empty-inline">No tickets yet.</div>') +
+      '</div>' +
+      billingCard +
+    '</div>' +
+    '<div class="card" style="margin-top:14px"><div class="card-head"><div><h3>Website analytics</h3><p>' + (p ? esc(p.name) + ' · last 7 days' : 'Connect a website to see pageviews, visitors and engagement') + '</p></div>' +
+      (p ? '<button class="btn btn-small" data-action="goto" data-goto-view="visitors">Visitors</button>' : '<button class="btn btn-small" data-action="goto" data-goto-view="integration">Connect a website</button>') + '</div>' +
+      (p && stats
+        ? '<div class="grid-2"><div>' + chartAreaHtml(stats.series) + '</div><div>' + topPagesHtml(stats.top_pages) + '</div></div>'
+        : '<div class="empty-inline">No project connected yet. Create a project and paste the tracking code into your website; the first visit will appear here.</div>') +
+    '</div>';
+
+  requestAnimationFrame(drawChart);
+  }
+  function segBtn(v, label) {
   return '<button data-range="' + v + '"' + (currentRange === v ? ' class="active"' : '') + '>' + label + '</button>';
 }
 function statCard(label, value, note) {
