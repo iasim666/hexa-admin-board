@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hexa Admin Board</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='36' font-weight='700' fill='white' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Track visits, engagement, feedback and errors from your websites in one admin panel.">
+<script>
+/* Apply the saved theme (or the OS preference) before first paint. */
+(function () {
+  try {
+    var t = localStorage.getItem('hexa_theme');
+    if (t !== 'light' && t !== 'dark') {
+      t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+})();
+</script>
+<style>
+:root{
+  --bg:#f9fafb; --panel:#ffffff; --border:#e5e7eb; --border-strong:#d1d5db;
+  --text:#111827; --muted:#6b7280; --faint:#9ca3af;
+  --black:#111827; --blue:#2563eb; --blue-soft:#eff6ff;
+  --green:#15803d; --green-bg:#f0fdf4; --green-border:#bbf7d0;
+  --red:#b91c1c; --red-bg:#fef2f2; --red-border:#fecaca;
+  --amber:#92400e; --amber-bg:#fffbeb; --amber-border:#fde68a;
+  --grey-bg:#f3f4f6;
+  --sidebar:#ffffff; --hover:#f9fafb;
+  --chart-grid:#e5e7eb; --chart-bar:#2563eb; --chart-label:#9ca3af;
+  --radius:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;font-size:14px}
+::selection{background:#111827;color:#fff}
+a{color:var(--blue);text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* layout */
+.app{display:flex;min-height:100vh}
+.sidebar{width:232px;flex-shrink:0;background:#fff;border-right:1px solid var(--border);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 12px;z-index:40}
+.logo{display:flex;align-items:center;gap:10px;padding:2px 8px 16px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.logo-mark{width:32px;height:32px;border-radius:8px;background:#111827;color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px;flex-shrink:0}
+.logo b{font-size:17px;display:block;line-height:1.15;letter-spacing:-.01em}
+.logo span{font-size:11px;color:var(--muted)}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;color:#4b5563;padding:8px 10px;border-radius:7px;font-size:13.5px;font-weight:500;margin-bottom:1px}
+.nav-item svg{width:16px;height:16px;color:#9ca3af;flex-shrink:0}
+.nav-item:hover{background:var(--grey-bg);color:var(--text)}
+.nav-item.active{background:var(--grey-bg);color:var(--text);font-weight:600}
+.nav-item.active svg{color:var(--text)}
+.nav-count{margin-left:auto;background:var(--grey-bg);color:#4b5563;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;border:1px solid var(--border)}
+.nav-count.alert{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+.side-label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding:14px 10px 6px}
+.side-proj{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:7px;font-size:13px;color:#4b5563;cursor:pointer}
+.side-proj:hover{background:var(--grey-bg);color:var(--text)}
+.side-proj.active{background:var(--grey-bg);color:var(--text);font-weight:600}
+.status-dot{width:8px;height:8px;border-radius:99px;flex-shrink:0;margin-left:auto}
+.status-dot.on{background:#16a34a}
+.status-dot.test{background:#d97706}
+.status-dot.off{background:#d1d5db}
+.side-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
+.server-status{font-size:12px;color:var(--muted);padding:4px 10px;display:flex;align-items:center;gap:8px}
+.side-credit{font-size:11px;color:var(--faint);text-align:center;padding:8px 0 0;letter-spacing:.01em}
+@media print{
+  .sidebar,.mobile-nav,.topbar,.legal-actions,.theme-toggle,#toasts,.footer-note{display:none!important}
+  body{background:#fff;color:#111}
+  .view{display:none!important}
+  .view.active{display:block!important}
+  .legal-doc,.legal-hero{border:none;padding:0;background:#fff}
+  .legal-doc p,.legal-doc li{color:#222}
+  .legal-doc h2,.legal-doc h3,.legal-hero h1{color:#000}
+  .legal-doc .callout{background:#f3f4f6;border-color:#d1d5db;color:#333}
+  .legal-doc .callout b{color:#000}
+  .card,.stat-card,.mini-stat,.empty,.search-box,.modal{background:#fff!important;border-color:#d1d5db!important}
+  @page{margin:16mm}
+}
+
+main{flex:1;min-width:0;padding:0 28px 56px;width:100%;max-width:1240px;margin:0 auto}
+.topbar{display:flex;align-items:center;gap:10px;padding:16px 0 14px;border-bottom:1px solid var(--border);margin-bottom:22px;flex-wrap:wrap}
+.topbar .spacer{flex:1}
+.brand-top{display:none;align-items:center;gap:9px}
+.brand-top .brand-name{font-size:15px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.brand-top .brand-name span{color:var(--muted);font-weight:500}
+.select-wrap{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border-strong);border-radius:8px;height:36px;padding:0 10px}
+.select-wrap label{font-size:12px;color:var(--muted)}
+.select-wrap select{border:none;outline:none;background:none;font-size:13.5px;font-weight:600;color:var(--text);cursor:pointer;max-width:220px}
+.btn{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--border-strong);color:var(--text);border-radius:8px;font-size:13px;font-weight:600;padding:8px 14px;transition:background .12s,border-color .12s;white-space:nowrap}
+.btn:hover{background:var(--grey-bg)}
+.btn-dark{background:#111827;border-color:#111827;color:#fff}
+.btn-dark:hover{background:#1f2937}
+.btn-small{padding:6px 11px;font-size:12.5px;border-radius:7px}
+.btn-danger{color:var(--red);border-color:var(--red-border)}
+.btn-danger:hover{background:var(--red-bg)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.text-btn{background:none;border:none;color:var(--red);font-size:13px;font-weight:600;padding:6px 8px}
+.text-btn:hover{text-decoration:underline}
+
+/* views */
+.view{display:none}
+.view.active{display:block}
+.view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.view-head h1{font-size:23px;font-weight:650;letter-spacing:-.02em}
+.view-head .sub{color:var(--muted);font-size:13.5px;margin-top:4px}
+.segmented{display:inline-flex;background:var(--grey-bg);border:1px solid var(--border);border-radius:8px;padding:2px;gap:2px}
+.segmented button{background:none;border:none;color:var(--muted);font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:6px}
+.segmented button.active{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(16,24,40,.08)}
+
+/* cards + stats */
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.card-head h3{font-size:15px;font-weight:650}
+.card-head p{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.stat-label{font-size:12px;color:var(--muted);font-weight:600}
+.stat-value{font-size:28px;font-weight:650;letter-spacing:-.03em;margin:8px 0 5px}
+.stat-note{font-size:12px;color:var(--faint)}
+.mini-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.mini-stat{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:15px 16px;text-align:left;width:100%;color:var(--text)}
+.mini-stat:hover{border-color:var(--border-strong)}
+.mini-stat b{font-size:18px;font-weight:650;display:block}
+.mini-stat span{font-size:12px;color:var(--muted)}
+.mini-stat .arrow{margin-left:auto;color:var(--faint)}
+.grid-main{display:grid;grid-template-columns:1.9fr 1fr;gap:14px;margin-bottom:14px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+canvas.chart{width:100%;height:250px;display:block}
+.chart-tip{position:absolute;pointer-events:none;background:#111827;color:#fff;border-radius:7px;padding:7px 10px;font-size:12px;font-weight:600;opacity:0;transition:opacity .1s;z-index:5;white-space:nowrap}
+.bar-row{margin-bottom:13px}
+.bar-label{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:6px}
+.bar-label b{font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-label span{color:var(--muted);flex-shrink:0}
+.bar{height:6px;background:var(--grey-bg);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:#111827;border-radius:99px}
+.bar.blue i{background:var(--blue)}
+.kv-list .kv{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #f3f4f6;font-size:13.5px}
+.kv-list .kv:last-child{border-bottom:none}
+.kv-list .kv span{color:var(--muted)}
+.kv-list .kv b{font-weight:600;text-align:right}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--border);background:var(--grey-bg);color:#4b5563;white-space:nowrap}
+.badge.green{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+.badge.red{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+.badge.amber{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber)}
+.badge.blue{background:var(--blue-soft);border-color:#bfdbfe;color:#1d4ed8}
+
+/* notice / empty */
+.notice{border-radius:var(--radius);padding:15px 18px;font-size:13.5px;line-height:1.55;margin-bottom:14px;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.notice.amber{background:var(--amber-bg);border:1px solid var(--amber-border);color:#78350f}
+.notice.red{background:var(--red-bg);border:1px solid var(--red-border);color:#7f1d1d}
+.notice.green{background:var(--green-bg);border:1px solid var(--green-border);color:#14532d}
+.notice b{color:inherit}
+.notice .btn{margin-left:auto}
+.empty{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:44px 24px;text-align:center}
+.empty h3{font-size:16px;margin-bottom:8px}
+.empty p{color:var(--muted);font-size:13.5px;line-height:1.6;max-width:520px;margin:0 auto}
+.empty .btn{margin-top:18px}
+.empty-inline{text-align:center;color:var(--muted);padding:28px 12px;font-size:13.5px;line-height:1.6}
+
+/* tables */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:620px}
+th{text-align:left;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid #f3f4f6;vertical-align:middle}
+tbody tr:hover{background:#f9fafb}
+tr:last-child td{border-bottom:none}
+.td-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.search-box{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border-strong);border-radius:8px;height:36px;padding:0 12px;color:var(--faint);min-width:200px;flex:1;max-width:300px}
+.search-box input{flex:1;border:none;outline:none;font-size:13.5px;color:var(--text);min-width:0;background:none}
+
+/* lists */
+.list-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f3f4f6;align-items:flex-start}
+.list-item:last-child{border-bottom:none;padding-bottom:2px}
+.list-item .body{flex:1;min-width:0}
+.list-item b{font-size:13.5px;font-weight:600;display:block;line-height:1.45;word-break:break-word}
+.list-item p{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.55;word-break:break-word}
+.list-time{font-size:11.5px;color:var(--faint);white-space:nowrap;padding-top:2px}
+.type-dot{width:9px;height:9px;border-radius:99px;margin-top:5px;flex-shrink:0;background:#9ca3af}
+.type-dot.pageview{background:#2563eb}.type-dot.click{background:#0891b2}.type-dot.error,.type-dot.api_error{background:#dc2626}
+.type-dot.feedback{background:#d97706}.type-dot.engagement,.type-dot.section{background:#6b7280}.type-dot.test{background:#111827}
+.stars{color:#d97706;font-size:14px;letter-spacing:1px}
+details{margin-top:8px}
+details summary{font-size:12px;color:var(--muted);cursor:pointer;font-weight:600}
+details pre{background:#111827;color:#e5e7eb;border-radius:8px;padding:12px;font-size:11.5px;overflow:auto;margin-top:8px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+
+/* code */
+.code-tabs{display:flex;gap:2px;flex-wrap:wrap}
+.code-box{background:#111827;border-radius:0 10px 10px 10px;padding:18px;position:relative}
+.code-box pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.75;color:#e5e7eb;white-space:pre;overflow-x:auto;padding-right:110px}
+.copy-btn{position:absolute;top:12px;right:12px;background:#1f2937;border:1px solid #374151;color:#fff}
+.copy-btn:hover{background:#374151}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;background:#fff;border:1px solid var(--border-strong);border-radius:8px;color:var(--text);padding:10px 12px;font-size:14px;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#111827;box-shadow:0 0 0 3px rgba(17,24,39,.08)}
+.field select option{background:#fff}
+.field .hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5}
+.check-list{display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.55}
+.check-list div{display:flex;gap:10px}
+.check-list i{font-style:normal;flex-shrink:0;color:#9ca3af}
+.check-list i.done{color:var(--green)}
+.capture-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 20px;font-size:13.5px}
+.capture-grid div{display:flex;gap:9px}
+.capture-grid i{color:var(--green);font-style:normal}
+
+/* modal */
+.modal-back{position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:100;display:none;place-items:center;padding:16px}
+.modal-back.open{display:grid}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:480px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.25);max-height:92vh;overflow:auto}
+.modal h2{font-size:18px;font-weight:650}
+.modal .sub{color:var(--muted);font-size:13px;margin:6px 0 18px;line-height:1.55}
+.modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:20px}
+
+/* toast */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:9px;max-width:min(360px,90vw)}
+.toast{background:#111827;color:#fff;border-radius:10px;padding:12px 15px;font-size:13px;font-weight:550;box-shadow:0 12px 32px rgba(0,0,0,.28);display:flex;gap:9px;align-items:flex-start;line-height:1.5}
+.toast.err{background:#991b1b}
+.chip-btn{background:#fff;border:1px solid var(--border-strong);color:#4b5563;font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:99px}
+.chip-btn.active{background:#111827;border-color:#111827;color:#fff}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.footer-note{text-align:center;color:var(--faint);font-size:12px;margin-top:28px;line-height:1.6}
+.mobile-nav{display:none}
+.loading{color:var(--muted);padding:40px 0;text-align:center;font-size:14px}
+
+@media(max-width:1100px){.stats-grid,.mini-grid{grid-template-columns:repeat(2,1fr)}.grid-main,.grid-2{grid-template-columns:1fr}}
+@media(max-width:820px){
+  .sidebar{display:none}
+  .brand-top{display:flex}
+  main{padding:0 15px 84px}
+  .mobile-nav{display:flex;gap:2px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--border);margin:0 -15px 18px;padding:8px 10px;position:sticky;top:0;z-index:35}
+  .mobile-nav button{flex-shrink:0;background:none;border:1px solid transparent;color:#4b5563;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:99px}
+  .mobile-nav button.active{background:#111827;color:#fff}
+  .stats-grid,.mini-grid{grid-template-columns:1fr 1fr}
+  .stat-value{font-size:23px}
+  .view-head h1{font-size:20px}
+  .code-box pre{padding-right:0}
+  .copy-btn{position:static;margin-bottom:12px}
+}
+
+/* ---------- theme toggle ---------- */
+.theme-toggle{width:36px;height:36px;justify-content:center;padding:0;font-size:15px;line-height:1}
+.theme-toggle .ic-moon{display:none}
+html[data-theme="dark"] .theme-toggle .ic-moon{display:block}
+html[data-theme="dark"] .theme-toggle .ic-sun{display:none}
+
+/* ---------- dark theme ---------- */
+html[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0b1020; --panel:#121a2b; --border:#222c42; --border-strong:#2e3b57;
+  --text:#e9edf6; --muted:#9aa6bd; --faint:#6f7b95;
+  --black:#0b1020; --blue:#7aa2ff; --blue-soft:#17233b;
+  --green:#56d98a; --green-bg:#10241a; --green-border:#1e4a30;
+  --red:#f87171; --red-bg:#2a1619; --red-border:#4a2127;
+  --amber:#fbbf24; --amber-bg:#2a2111; --amber-border:#4a3a15;
+  --grey-bg:#1a2334; --sidebar:#0f1626; --hover:rgba(255,255,255,.045);
+  --chart-grid:#232d44; --chart-bar:#6d9bff; --chart-label:#7b869f;
+}
+html[data-theme="dark"] body{background:var(--bg);color:var(--text)}
+html[data-theme="dark"] ::selection{background:var(--blue);color:#0b1020}
+html[data-theme="dark"] .sidebar{background:var(--sidebar);border-right-color:var(--border)}
+html[data-theme="dark"] .logo-mark{background:var(--text);color:var(--sidebar)}
+html[data-theme="dark"] .select-wrap{background:var(--panel);border-color:var(--border-strong)}
+html[data-theme="dark"] .btn{background:var(--panel);border-color:var(--border-strong);color:var(--text)}
+html[data-theme="dark"] .btn:hover{background:var(--grey-bg)}
+html[data-theme="dark"] .btn-dark{background:#1b2437;border-color:#2b3854;color:#e9edf6}
+html[data-theme="dark"] .btn-dark:hover{background:#232f49}
+html[data-theme="dark"] .btn-danger:hover{background:var(--red-bg)}
+html[data-theme="dark"] .segmented{background:var(--grey-bg);border-color:var(--border)}
+html[data-theme="dark"] .segmented button.active{background:var(--panel);color:var(--text);box-shadow:none}
+html[data-theme="dark"] .card,.stat-card,.mini-stat,.empty,.search-box,.modal,.chip-btn{background:var(--panel);border-color:var(--border)}
+html[data-theme="dark"] .chip-btn{color:var(--muted)}
+html[data-theme="dark"] .chip-btn.active{background:var(--text);border-color:var(--text);color:var(--sidebar)}
+html[data-theme="dark"] .bar{background:var(--grey-bg)}
+html[data-theme="dark"] .bar i{background:var(--blue)}
+html[data-theme="dark"] .bar.blue i{background:var(--blue)}
+html[data-theme="dark"] .kv-list .kv,.list-item{border-bottom-color:var(--border)}
+html[data-theme="dark"] table td{border-bottom-color:var(--border)}
+html[data-theme="dark"] tbody tr:hover{background:var(--hover)}
+html[data-theme="dark"] .search-box{background:var(--panel)}
+html[data-theme="dark"] .field input,.field select,.field textarea{background:var(--panel);border-color:var(--border-strong);color:var(--text)}
+html[data-theme="dark"] .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(96,165,250,.18)}
+html[data-theme="dark"] .field select option{background:var(--panel);color:var(--text)}
+html[data-theme="dark"] .modal{background:var(--panel);border:1px solid var(--border)}
+html[data-theme="dark"] .modal-back{background:rgba(4,7,14,.72)}
+html[data-theme="dark"] .toast{background:#1b2437;border:1px solid #2b3854;color:#e9edf6}
+html[data-theme="dark"] .toast.err{background:#3b1418;border-color:#6b2026;color:#fecaca}
+html[data-theme="dark"] .notice.amber{background:var(--amber-bg);border-color:var(--amber-border);color:#fcd34d}
+html[data-theme="dark"] .notice.red{background:var(--red-bg);border-color:var(--red-border);color:#fca5a5}
+html[data-theme="dark"] .notice.green{background:var(--green-bg);border-color:var(--green-border);color:#86efac}
+html[data-theme="dark"] .badge{background:var(--grey-bg);border-color:var(--border);color:var(--muted)}
+html[data-theme="dark"] .badge.blue{background:var(--blue-soft);border-color:#1e3a6b;color:#93c5fd}
+html[data-theme="dark"] .badge.green{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+html[data-theme="dark"] .badge.red{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+html[data-theme="dark"] .badge.amber{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber)}
+html[data-theme="dark"] .type-dot{background:var(--faint)}
+html[data-theme="dark"] .type-dot.pageview{background:#60a5fa}
+html[data-theme="dark"] .type-dot.click{background:#22d3ee}
+html[data-theme="dark"] .type-dot.error,html[data-theme="dark"] .type-dot.api_error{background:#f87171}
+html[data-theme="dark"] .type-dot.feedback{background:#fbbf24}
+html[data-theme="dark"] .type-dot.engagement,html[data-theme="dark"] .type-dot.section{background:#9aa6bd}
+html[data-theme="dark"] .type-dot.test{background:#e9edf6}
+html[data-theme="dark"] .stars{color:#fbbf24}
+html[data-theme="dark"] details pre{background:#0b1020;border:1px solid var(--border)}
+html[data-theme="dark"] .code-box{background:#0b1020;border:1px solid var(--border)}
+html[data-theme="dark"] .copy-btn{background:#1b2437;border-color:#2b3854;color:#e9edf6}
+html[data-theme="dark"] .copy-btn:hover{background:#232f49}
+html[data-theme="dark"] .chart-tip{background:#e9edf6;color:#0b1020}
+html[data-theme="dark"] .empty-inline,html[data-theme="dark"] .empty p{color:var(--muted)}
+
+/* ---------- legal pages ---------- */
+.legal{max-width:820px}
+.legal-hero{padding:26px 26px 22px;margin-bottom:18px}
+.legal-hero h1{font-size:24px;font-weight:650;letter-spacing:-.02em}
+.legal-hero .sub{color:var(--muted);font-size:13.5px;margin-top:6px;line-height:1.6}
+.legal-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.legal-toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.legal-toc button{background:var(--panel);border:1px solid var(--border);color:var(--muted);font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:99px}
+.legal-toc button:hover{color:var(--text);border-color:var(--border-strong)}
+.legal-doc{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:28px}
+.legal-doc h2{font-size:18px;font-weight:650;margin:26px 0 10px;letter-spacing:-.01em}
+.legal-doc h2:first-child{margin-top:0}
+.legal-doc h3{font-size:14px;font-weight:650;margin:18px 0 8px}
+.legal-doc p,.legal-doc li{font-size:13.8px;line-height:1.7;color:var(--muted)}
+.legal-doc p strong,.legal-doc li strong{color:var(--text)}
+.legal-doc ul,.legal-doc ol{padding-left:20px;margin:8px 0 12px}
+.legal-doc li{margin-bottom:6px}
+.legal-doc a{color:var(--blue)}
+.legal-doc .callout{background:var(--grey-bg);border:1px solid var(--border);border-radius:9px;padding:14px 16px;font-size:13px;line-height:1.65;color:var(--muted);margin:16px 0}
+.legal-doc .callout b{color:var(--text)}
+.legal-doc .rule{height:1px;background:var(--border);margin:24px 0 0}
+.legal-actions{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}
+.legal-toc a{display:inline-block;background:var(--panel);border:1px solid var(--border);color:var(--muted);font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:99px;text-decoration:none}
+.legal-toc a:hover{color:var(--text);border-color:var(--border-strong)}
+.legal-doc h2{scroll-margin-top:16px}
+@media(max-width:820px){
+  .legal-doc{padding:20px 18px}
+  .legal-hero{padding:20px 18px 18px}
+}
+@media print{
+  .legal-toc{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">H</div>
+      <div><b>Hexa</b><span>Admin Board</span></div>
+    </div>
+    <button class="nav-item active" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Overview</button>
+    <button class="nav-item" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projects<span class="nav-count" id="projCount">0</span></button>
+    <button class="nav-item" data-view="visitors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 15.2c2.6.3 4.6 2 5.3 4.8"/></svg>Visitors</button>
+    <button class="nav-item" data-view="engagement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Engagement</button>
+
+    <div class="side-label">Quality</div>
+    <button class="nav-item" data-view="feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>Feedback<span class="nav-count" id="fbCount" style="display:none">0</span></button>
+    <button class="nav-item" data-view="errors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>Errors<span class="nav-count alert" id="errCount" style="display:none">0</span></button>
+    <button class="nav-item" data-view="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Activity</button>
+
+    <div class="side-label">Developer</div>
+    <button class="nav-item" data-view="integration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>Connect Code</button>
+    <button class="nav-item" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M2 12h3M19 12h3M4.9 19.1l2.2-2.2M16.9 7.1l2.2-2.2"/></svg>Settings</button>
+
+    <div class="side-label">Legal</div>
+    <button class="nav-item" data-view="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Privacy Policy</button>
+    <button class="nav-item" data-view="terms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Terms &amp; Conditions</button>
+
+    <div class="side-label">Your projects</div>
+    <div id="sideProjects"></div>
+
+    <div class="side-bottom">
+          <div class="server-status" id="serverStatus"><span class="status-dot off"></span>Checking server…</div>
+          <div class="side-credit">Made by Taieson</div>
+        </div>
+  </aside>
+
+  <main>
+    <nav class="mobile-nav" id="mobileNav"></nav>
+    <div class="topbar">
+      <div class="brand-top"><span class="logo-mark">H</span><span class="brand-name">Hexa <span>Admin Board</span></span></div>
+      <div class="select-wrap" id="projectSelectWrap" style="display:none">
+        <label for="projectSelect">Project</label>
+        <select id="projectSelect"></select>
+      </div>
+      <span id="topbarEmptyLabel" style="font-size:13.5px;color:var(--muted)">No project connected yet</span>
+      <div class="spacer"></div>
+            <button class="btn theme-toggle" id="themeToggle" data-action="toggle-theme" title="Toggle dark theme" aria-label="Toggle dark theme"><span class="ic-sun">☀</span><span class="ic-moon">☾</span></button>
+            <button class="btn" data-action="goto" data-goto-view="integration">&lt;/&gt; Connect Code</button>
+      <button class="btn" id="refreshBtn" data-action="refresh">↻ Refresh</button>
+      <button class="btn btn-dark" data-action="add-project">+ Add project</button>
+    </div>
+
+    <div id="backendErrorSlot"></div>
+    <div id="loadingState" class="loading">Loading your dashboard…</div>
+
+    <!-- OVERVIEW -->
+    <section id="view-overview" class="view active">
+      <div id="overviewContent"></div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="view-projects" class="view">
+      <div class="view-head">
+        <div><h1>Projects</h1><p class="sub">Each project has its own tracking code. Paste it into that website and its data appears here.</p></div>
+        <button class="btn btn-dark" data-action="add-project">+ Add project</button>
+      </div>
+      <div id="projectsContent"></div>
+    </section>
+
+    <!-- VISITORS -->
+    <section id="view-visitors" class="view">
+      <div class="view-head">
+        <div><h1>Visitors</h1><p class="sub">Real sessions recorded from your websites — grouped by visit session.</p></div>
+        <button class="btn" id="exportBtn" data-action="export-visitors">Export CSV</button>
+      </div>
+      <div id="visitorsContent"></div>
+    </section>
+
+    <!-- ENGAGEMENT -->
+    <section id="view-engagement" class="view">
+      <div class="view-head">
+        <div><h1>Engagement</h1><p class="sub">What people click, which sections they read, how long they stay and how far they scroll.</p></div>
+      </div>
+      <div id="engagementContent"></div>
+    </section>
+
+    <!-- FEEDBACK -->
+    <section id="view-feedback" class="view">
+      <div class="view-head">
+        <div><h1>Feedback</h1><p class="sub">Submitted through the feedback button on your website, or your own code via <span class="mono">Hexa.feedback()</span>.</p></div>
+      </div>
+      <div id="feedbackContent"></div>
+    </section>
+
+    <!-- ERRORS -->
+    <section id="view-errors" class="view">
+      <div class="view-head">
+        <div><h1>Errors</h1><p class="sub">JavaScript errors and failed API calls (5xx) captured automatically by the tracking script.</p></div>
+      </div>
+      <div id="errorsContent"></div>
+    </section>
+
+    <!-- ACTIVITY -->
+    <section id="view-activity" class="view">
+      <div class="view-head">
+        <div><h1>Activity</h1><p class="sub">Latest events received from your websites, newest first.</p></div>
+        <button class="btn" data-action="refresh">↻ Refresh</button>
+      </div>
+      <div id="activityContent"></div>
+    </section>
+
+    <!-- CONNECT -->
+    <section id="view-integration" class="view">
+      <div class="view-head">
+        <div><h1>Connect your website</h1><p class="sub">One script tag. Hexa starts receiving pageviews, clicks, errors and feedback from that site.</p></div>
+      </div>
+      <div id="integrationContent"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <div class="view-head"><div><h1>Settings</h1><p class="sub">Project connection details and server information.</p></div></div>
+      <div id="settingsContent"></div>
+    </section>
+
+    <!-- PRIVACY POLICY -->
+    <section id="view-privacy" class="view">
+      <div class="view-head">
+        <div><h1>Privacy Policy</h1><p class="sub">What data Hexa collects, why it is collected, and what control you have over it.</p></div>
+        <button class="btn" data-action="print-page">Print / Save PDF</button>
+      </div>
+      <div id="privacyContent"></div>
+    </section>
+
+    <!-- TERMS & CONDITIONS -->
+    <section id="view-terms" class="view">
+      <div class="view-head">
+        <div><h1>Terms &amp; Conditions</h1><p class="sub">The rules for using Hexa Admin Board and the tracking script.</p></div>
+        <button class="btn" data-action="print-page">Print / Save PDF</button>
+      </div>
+      <div id="termsContent"></div>
+    </section>
+
+    <p class="footer-note">Hexa Admin Board · Data is stored in SQLite on the server running <span class="mono">server.py</span>.<br>
+      <a href="#" data-action="goto" data-goto-view="privacy">Privacy Policy</a> · <a href="#" data-action="goto" data-goto-view="terms">Terms &amp; Conditions</a> · Made by Taieson</p>
+  </main>
+</div>
+
+<nav id="mobileNavBottom" style="display:none"></nav>
+
+<!-- ADD PROJECT MODAL -->
+<div class="modal-back" id="projectModal">
+  <div class="modal">
+    <h2>Add a project</h2>
+    <p class="sub">Create the project first. Hexa then gives you a tracking code to paste into that website — data starts arriving as soon as real visitors open it.</p>
+    <form id="addProjectForm">
+      <div class="field">
+        <label for="npName">Project name *</label>
+        <input id="npName" placeholder="e.g. My company website" required>
+      </div>
+      <div class="field">
+        <label for="npUrl">Website URL</label>
+        <input id="npUrl" placeholder="e.g. https://www.example.com">
+        <div class="hint">Only used as a label in this panel. Tracking works on whatever domain you paste the code into.</div>
+      </div>
+      <div class="field">
+        <label for="npPlatform">Platform</label>
+        <select id="npPlatform">
+          <option>HTML</option><option>React</option><option>Next.js</option>
+          <option>WordPress</option><option>Shopify</option><option>Other</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-action="close-project-modal">Cancel</button>
+        <button type="submit" class="btn btn-dark" id="createProjBtn">Create project</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+/* ================= Hexa Admin Board — dashboard ================= */
+var $ = function (s) { return document.querySelector(s); };
+var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+/* Safe storage: localStorage can throw in sandboxed/file contexts — never let it kill the app. */
+function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function storeSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+
+var projects = [];
+var activeId = storeGet('hexa_project_id') || '';
+var currentRange = storeGet('hexa_range') || '7d';
+var stats = null, visitorsData = [], engagementData = null;
+var feedbackData = [], errorsData = { errors: [], resolved: [] }, activityData = [];
+var backendOk = false, loaded = false;
+var visitorQuery = '', feedbackFilter = 'all';
+var codeTab = 'html';
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function fmt(n) { return Number(n || 0).toLocaleString('en-IN'); }
+function dur(sec) {
+  sec = Math.round(Number(sec) || 0);
+  if (!sec) return '—';
+  var m = Math.floor(sec / 60), s = sec % 60;
+  if (m === 0) return s + 's';
+  return m + 'm ' + String(s).padStart(2, '0') + 's';
+}
+function dt(ts) {
+  if (!ts) return '—';
+  return new Date(ts * 1000).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+}
+function ago(ts) {
+  if (!ts) return 'never';
+  var s = Date.now() / 1000 - ts;
+  if (s < 60) return 'just now';
+  if (s < 3600) return Math.floor(s / 60) + 'm ago';
+  if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+  return Math.floor(s / 86400) + 'd ago';
+}
+function shortId(id) {
+  id = String(id || '');
+  return id.length > 14 ? id.slice(0, 8) + '…' + id.slice(-4) : id;
+}
+function domainOf(url) {
+  if (!url) return '';
+  try { return new URL(url).hostname; } catch (e) { return String(url).slice(0, 40); }
+}
+function project() { return projects.find(function (p) { return p.id === activeId; }) || null; }
+function endpointBase() {
+  var saved = storeGet('hexa_endpoint') || '';
+  if (saved) return saved.replace(/\/$/, '');
+  return location.protocol.indexOf('http') === 0 ? location.origin : 'https://YOUR-HEXA-SERVER-DOMAIN';
+}
+
+/* ---------- theme ---------- */
+function currentTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+}
+function updateThemeButton() {
+  var btn = $('#themeToggle');
+  if (!btn) return;
+  var dark = currentTheme() === 'dark';
+  btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  btn.title = dark ? 'Switch to light theme' : 'Switch to dark theme';
+}
+function toggleTheme() {
+  var next = currentTheme() === 'dark' ? 'light' : 'dark';
+  storeSet('hexa_theme', next);
+  document.documentElement.setAttribute('data-theme', next);
+  updateThemeButton();
+  toast(next === 'dark' ? 'Dark theme on.' : 'Light theme on.');
+}
+
+function toast(msg, kind) {
+  var t = document.createElement('div');
+  t.className = 'toast' + (kind === 'err' ? ' err' : '');
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(function () { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; setTimeout(function () { t.remove(); }, 320); }, 4200);
+}
+function copyText(txt, msg) {
+  function done() { toast(msg || 'Copied to clipboard.'); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done, function () { fallback(txt, done); });
+  } else fallback(txt, done);
+}
+function fallback(txt, done) {
+  var ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) { toast('Copy failed — select and copy manually.', 'err'); }
+  ta.remove();
+}
+
+/* ---------- API ---------- */
+function api(path, opts) {
+  opts = opts || {};
+  return fetch(path, opts).then(function (r) {
+    return r.text().then(function (txt) {
+      var data = {};
+      try { data = JSON.parse(txt); } catch (e) {}
+      if (!r.ok) throw new Error(data.error || ('Request failed (' + r.status + ')'));
+      return data;
+    });
+  });
+}
+function apiGet(path) { return api(path, { headers: { 'Accept': 'application/json' } }); }
+function apiPost(path, body) {
+  return api(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(body)
+  });
+}
+
+/* ---------- navigation ---------- */
+var NAV = [
+  ['overview', 'Overview'], ['projects', 'Projects'], ['visitors', 'Visitors'],
+  ['engagement', 'Engagement'], ['feedback', 'Feedback'], ['errors', 'Errors'],
+  ['activity', 'Activity'], ['integration', 'Connect Code'], ['settings', 'Settings'],
+  ['privacy', 'Privacy'], ['terms', 'Terms']
+];
+function buildMobileNav() {
+  $('#mobileNav').innerHTML = NAV.map(function (n) {
+    return '<button data-view="' + n[0] + '">' + n[1] + '</button>';
+  }).join('');
+}
+function switchView(v) {
+  $$('.view').forEach(function (el) { el.classList.toggle('active', el.id === 'view-' + v); });
+  $$('.nav-item[data-view]').forEach(function (b) { b.classList.toggle('active', b.dataset.view === v); });
+  $$('#mobileNav button').forEach(function (b) { b.classList.toggle('active', b.dataset.view === v); });
+  window.scrollTo({ top: 0 });
+  if (v === 'overview') requestAnimationFrame(drawChart);
+}
+document.addEventListener('click', function (e) {
+  var nav = e.target.closest('[data-view]');
+  if (nav) switchView(nav.dataset.view);
+
+  /* One delegated handler for every button (no inline onclick attributes anywhere,
+     so clicks work even where inline event handlers are blocked). */
+  var el = e.target.closest('[data-action]');
+  if (!el) return;
+  var action = el.dataset.action;
+  if (action === 'add-project') openAddProject();
+  else if (action === 'close-project-modal') closeAddProject();
+  else if (action === 'refresh') loadAll(true);
+  else if (action === 'reload-page') location.reload();
+  else if (action === 'goto') switchView(el.dataset.gotoView);
+  else if (action === 'toggle-theme') toggleTheme();
+  else if (action === 'print-page') window.print();
+  else if (action === 'copy') copyText(el.dataset.copyText || '', el.dataset.copyMsg || 'Copied to clipboard.');
+  else if (action === 'delete-project') deleteProject(el.dataset.projectId);
+  else if (action === 'select-project') selectProject(el.dataset.projectId);
+  else if (action === 'open-project') { selectProject(el.dataset.projectId); switchView('overview'); }
+  else if (action === 'open-project-integration') { selectProject(el.dataset.projectId); switchView('integration'); }
+  else if (action === 'save-endpoint') saveEndpoint();
+  else if (action === 'send-test') sendTest(el.dataset.testType);
+  else if (action === 'resolve-feedback') resolveFeedback(parseInt(el.dataset.feedbackId, 10), el.dataset.resolved === '1');
+  else if (action === 'rotate-track') rotateTrackId();
+  else if (action === 'export-visitors') exportVisitorsCSV();
+});
+
+/* ---------- loading ---------- */
+function setBackendError(err) {
+  backendOk = false;
+  $('#serverStatus').innerHTML = '<span class="status-dot" style="background:#dc2626"></span>Server not reachable';
+  $('#backendErrorSlot').innerHTML =
+    '<div class="notice red"><div><b>The dashboard cannot reach its backend.</b><br>' +
+    'This panel talks to <span class="mono">server.py</span> on the same origin. Start it with ' +
+    '<span class="mono">python3 server.py</span> and open the page through that server (not as a local file).</div>' +
+    '<button class="btn" style="margin-left:auto" data-action="reload-page">Retry</button></div>';
+  if (err) console.warn(err);
+}
+function setBackendOk() {
+  backendOk = true;
+  $('#backendErrorSlot').innerHTML = '';
+  $('#serverStatus').innerHTML = '<span class="status-dot on"></span>Server connected';
+}
+
+function loadAll(manual) {
+  if (manual) { var b = $('#refreshBtn'); if (b) b.textContent = 'Refreshing…'; }
+  return loadProjects().then(function () {
+    return loadProjectData();
+  }).then(function () {
+    loaded = true;
+    $('#loadingState').style.display = 'none';
+    renderEverything();
+    if (manual) toast('Data refreshed from the server.');
+  }).catch(function (err) {
+    $('#loadingState').style.display = 'none';
+    setBackendError(err);
+    renderEverything();
+  }).then(function () {
+    var b2 = $('#refreshBtn'); if (b2) b2.textContent = '↻ Refresh';
+  });
+}
+
+function loadProjects() {
+  return apiGet('/api/projects').then(function (data) {
+    setBackendOk();
+    projects = data.projects || [];
+    if (!projects.find(function (p) { return p.id === activeId; })) {
+      activeId = projects.length ? projects[0].id : '';
+      if (activeId) storeSet('hexa_project_id', activeId);
+    }
+    renderProjectSelectors();
+  });
+}
+
+function loadProjectData() {
+  var p = project();
+  if (!p) {
+    stats = null; visitorsData = []; engagementData = null;
+    feedbackData = []; errorsData = { errors: [], resolved: [] }; activityData = [];
+    renderEverything();
+    return Promise.resolve();
+  }
+  var pid = p.id, rng = currentRange;
+  return Promise.all([
+    apiGet('/api/projects/' + pid + '/stats?range=' + rng),
+    apiGet('/api/projects/' + pid + '/visitors?range=' + rng),
+    apiGet('/api/projects/' + pid + '/engagement?range=' + rng),
+    apiGet('/api/projects/' + pid + '/feedback'),
+    apiGet('/api/projects/' + pid + '/errors'),
+    apiGet('/api/projects/' + pid + '/activity?limit=80')
+  ]).then(function (r) {
+    stats = r[0]; visitorsData = r[1].visitors || [];
+    engagementData = r[2]; feedbackData = r[3].feedback || [];
+    errorsData = r[4]; activityData = r[5].activity || [];
+    renderEverything();
+  });
+}
+
+function renderEverything() {
+  loaded = true; /* set BEFORE sub-renderers run, otherwise they early-return and the page stays blank */
+  renderProjectSelectors();
+  renderOverview();
+  renderProjects();
+  renderVisitors();
+  renderEngagement();
+  renderFeedback();
+  renderErrors();
+  renderActivity();
+  renderIntegration();
+  renderSettings();
+    if (!$('#privacyContent') || !$('#privacyContent').children.length) renderPrivacy();
+    if (!$('#termsContent') || !$('#termsContent').children.length) renderTerms();
+    updateBadges();
+    requestAnimationFrame(drawChart);
+}
+function updateBadges() {
+  $('#projCount').textContent = projects.length;
+  var openFb = feedbackData.filter(function (f) { return !f.resolved; }).length;
+  var fb = $('#fbCount'); fb.style.display = openFb ? '' : 'none'; fb.textContent = openFb;
+  var openErr = errorsData.errors.length;
+  var eb = $('#errCount'); eb.style.display = openErr ? '' : 'none'; eb.textContent = openErr;
+}
+
+function renderProjectSelectors() {
+  var sel = $('#projectSelect');
+  sel.innerHTML = projects.map(function (p) {
+    return '<option value="' + p.id + '"' + (p.id === activeId ? ' selected' : '') + '>' + esc(p.name) + '</option>';
+  }).join('');
+  var has = projects.length > 0;
+  $('#projectSelectWrap').style.display = has ? '' : 'none';
+  $('#topbarEmptyLabel').style.display = has ? 'none' : '';
+  $('#sideProjects').innerHTML = projects.map(function (p) {
+    var cls = p.events_total > 0 ? 'on' : (p.test_events_total > 0 ? 'test' : 'off');
+    var title = p.events_total > 0 ? 'Receiving data' : (p.test_events_total > 0 ? 'Test event received' : 'Not connected yet');
+    return '<div class="side-proj' + (p.id === activeId ? ' active' : '') + '" data-action="select-project" data-project-id="' + p.id + '">' +
+      '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.name) + '</span>' +
+      '<span class="status-dot ' + cls + '" title="' + title + '"></span></div>';
+  }).join('') || '<div style="font-size:12.5px;color:var(--faint);padding:4px 10px">None yet</div>';
+}
+function selectProject(id) {
+  activeId = id;
+  storeSet('hexa_project_id', id);
+  loadAll(false);
+}
+
+/* ---------- shared bits ---------- */
+function statusBadge(p) {
+  if (p.events_total > 0) return '<span class="badge green">● Receiving data</span>';
+  if (p.test_events_total > 0) return '<span class="badge amber">Test received — waiting for real visits</span>';
+  return '<span class="badge">Not connected</span>';
+}
+function emptyState(title, text, buttonsHtml) {
+  return '<div class="empty"><h3>' + esc(title) + '</h3><p>' + text + '</p>' + (buttonsHtml || '') + '</div>';
+}
+function noProjectState() {
+  return emptyState('No project yet — so there is no code yet',
+    'The connect code is generated per project: each website gets its own unique Tracking ID. Create a project first (10 seconds), and its code appears on the Connect Code page.',
+    '<button class="btn btn-dark" data-action="add-project">+ Create your first project</button>' +
+    '<button class="btn" style="margin-left:8px" data-action="goto" data-goto-view="integration">&lt;/&gt; Go to Connect Code</button>');
+}
+function notConnectedBanner(p) {
+  if (!p || p.events_total > 0) return '';
+  var txt = p.test_events_total > 0
+    ? 'Test connection works — the server received your test event. Now paste the code into your real website; its first visit will turn this project live.'
+    : 'This project has not received any data yet. Paste the tracking code into your website (one script tag) and its first visit will appear here.';
+  return '<div class="notice amber"><div><b>Not connected yet.</b> ' + esc(txt) + '</div>' +
+    '<button class="btn" data-action="goto" data-goto-view="integration">Get the code →</button></div>';
+}
+function barsHtml(rows, unitLabel) {
+  if (!rows || !rows.length) return '<div class="empty-inline">No data in this range yet.</div>';
+  var max = Math.max.apply(null, rows.map(function (r) { return r.count; })) || 1;
+  return rows.map(function (r) {
+    var pct = Math.round(r.count / max * 100);
+    return '<div class="bar-row"><div class="bar-label"><b title="' + esc(r.key) + '">' + esc(r.key) + '</b>' +
+      '<span>' + fmt(r.count) + (unitLabel ? ' ' + unitLabel : '') + '</span></div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+  }).join('');
+}
+
+/* ---------- overview ---------- */
+function renderOverview() {
+  var box = $('#overviewContent');
+  var p = project();
+  if (!loaded) return;
+  if (!backendOk) {
+    box.innerHTML = '<div class="empty"><h3>The dashboard server is not running</h3>' +
+      '<p>You appear to have opened <span class="mono">index.html</span> as a local file. This dashboard needs its backend: ' +
+      'run <span class="mono">python3 server.py</span> in the <span class="mono">hexa-admin-board</span> folder, then open ' +
+      '<span class="mono">http://localhost:5173</span> in your browser (or use the live preview of the running server).</p>' +
+      '<button class="btn btn-dark" data-action="reload-page">↻ Retry connection</button></div>';
+    return;
+  }
+  if (!p) { box.innerHTML = noProjectState(); return; }
+  var s = stats || { pageviews: 0, unique_visitors: 0, avg_duration_sec: 0, bounce_rate: 0, avg_scroll_pct: 0, clicks: 0, errors: 0, feedback: 0, series: [], top_pages: [], devices: [], referrers: [] };
+  var rangeLabel = currentRange === '24h' ? 'last 24 hours' : currentRange === '30d' ? 'last 30 days' : 'last 7 days';
+  var errOpen = errorsData.errors.length;
+
+  box.innerHTML =
+    '<div class="view-head"><div><h1>' + esc(p.name) + '</h1>' +
+      '<p class="sub">' + esc(p.url || 'No URL set') + (p.platform ? ' · ' + esc(p.platform) : '') + ' · showing ' + rangeLabel + '</p></div>' +
+      '<div class="segmented" id="rangeSeg">' +
+        segBtn('24h', '24H') + segBtn('7d', '7D') + segBtn('30d', '30D') +
+      '</div></div>' +
+    notConnectedBanner(p) +
+    '<div class="stats-grid">' +
+      statCard('Pageviews', fmt(s.pageviews), 'in the selected range') +
+      statCard('Unique visitors', fmt(s.unique_visitors), 'distinct visitor IDs') +
+      statCard('Avg. time on page', dur(s.avg_duration_sec), 'from page-exit events') +
+      statCard('Bounce rate', s.sessions ? (s.bounce_rate + '%') : '—', s.sessions ? (s.sessions + ' sessions') : 'no sessions yet') +
+    '</div>' +
+    '<div class="mini-grid">' +
+      miniStat(fmt(s.clicks), 'link / button clicks', 'engagement') +
+      miniStat(fmt(s.avg_scroll_pct) + '%', 'avg. scroll depth', 'engagement') +
+      miniStat(String(errOpen), 'error types open', 'errors') +
+      miniStat(fmt(s.feedback), 'feedback submissions', 'feedback') +
+    '</div>' +
+    '<div class="grid-main">' +
+      '<div class="card"><div class="card-head"><div><h3>Pageviews</h3><p>Per ' + (currentRange === '24h' ? 'hour' : 'day') + '</p></div></div>' +
+        chartAreaHtml(s.series) + '</div>' +
+      '<div class="card"><div class="card-head"><div><h3>Devices</h3><p>From real visitor user-agents</p></div></div>' +
+        barsHtml(s.devices) +
+        '<div style="border-top:1px solid #f3f4f6;margin-top:14px;padding-top:14px"><div class="card-head" style="margin-bottom:10px"><div><h3 style="font-size:13.5px">Top referrers</h3></div></div>' +
+        referrersHtml(s.referrers) + '</div></div>' +
+    '</div>' +
+    '<div class="grid-2">' +
+      '<div class="card"><div class="card-head"><div><h3>Top pages</h3><p>Most viewed pages on your site</p></div></div>' + topPagesHtml(s.top_pages) + '</div>' +
+      '<div class="card"><div class="card-head"><div><h3>Recent activity</h3><p>Latest events received</p></div><button class="btn btn-small" data-action="goto" data-goto-view="activity">View all</button></div>' +
+        activityListHtml(activityData.slice(0, 6)) + '</div>' +
+    '</div>';
+
+  var seg = $('#rangeSeg');
+  if (seg) seg.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-range]'); if (!b) return;
+    currentRange = b.dataset.range;
+    storeSet('hexa_range', currentRange);
+    loadAll(false);
+  });
+}
+function segBtn(v, label) {
+  return '<button data-range="' + v + '"' + (currentRange === v ? ' class="active"' : '') + '>' + label + '</button>';
+}
+function statCard(label, value, note) {
+  return '<div class="stat-card"><div class="stat-label">' + label + '</div><div class="stat-value">' + value + '</div><div class="stat-note">' + note + '</div></div>';
+}
+function miniStat(value, label, view) {
+  return '<button class="mini-stat" data-action="goto" data-goto-view="' + view + '"><span><b>' + value + '</b><span>' + label + '</span></span><span class="arrow">→</span></button>';
+}
+function chartAreaHtml(series) {
+  var total = (series || []).reduce(function (a, r) { return a + (r.visits || 0); }, 0);
+  if (!total) {
+    return '<div class="empty-inline" style="padding:70px 12px">No pageviews recorded in this range yet.<br>They will appear here as soon as someone visits your connected website.</div>';
+  }
+  return '<div style="position:relative"><canvas class="chart" id="mainChart"></canvas><div class="chart-tip" id="chartTip"></div></div>';
+}
+function referrersHtml(rows) {
+  if (!rows || !rows.length) return '<div style="font-size:13px;color:var(--muted)">No referrer data yet (visitors arriving directly show nothing here).</div>';
+  return rows.slice(0, 5).map(function (r) {
+    return '<div class="kv" style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f3f4f6;font-size:13px"><span class="mono" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(domainOf(r.key) || r.key) + '</span><b>' + fmt(r.count) + '</b></div>';
+  }).join('');
+}
+function topPagesHtml(rows) {
+  if (!rows || !rows.length) return '<div class="empty-inline">No pages recorded yet.</div>';
+  var max = Math.max.apply(null, rows.map(function (r) { return r.count; })) || 1;
+  return rows.map(function (r) {
+    return '<div class="bar-row"><div class="bar-label"><b class="mono" style="font-size:12.5px">' + esc(r.key) + '</b><span>' + fmt(r.count) + '</span></div>' +
+      '<div class="bar blue"><i style="width:' + Math.round(r.count / max * 100) + '%"></i></div></div>';
+  }).join('');
+}
+function drawChart() {
+  var cv = document.getElementById('mainChart');
+  if (!cv || !stats) return;
+  var series = stats.series || [];
+  if (!series.length) return;
+  var dpr = window.devicePixelRatio || 1;
+    var W = cv.clientWidth || 600, H = 250;
+    cv.width = W * dpr; cv.height = H * dpr;
+    var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    function cssVar(name, fallback) {
+      var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    }
+    var gridColor = cssVar('--chart-grid', '#e5e7eb');
+    var barColor = cssVar('--chart-bar', '#2563eb');
+    var labelColor = cssVar('--chart-label', '#9ca3af');
+    var max = Math.max.apply(null, series.map(function (r) { return r.visits; }).concat([1])) * 1.1;
+    var padT = 18, padB = 26, ih = H - padT - padB;
+    ctx.strokeStyle = gridColor; ctx.lineWidth = 1;
+    for (var g = 0; g <= 4; g++) {
+      var y = padT + ih * g / 4;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    var n = series.length, slot = W / n, barW = Math.max(3, slot * 0.62);
+    series.forEach(function (r, i) {
+      var h = (r.visits / max) * ih;
+      var x = i * slot + (slot - barW) / 2;
+      ctx.fillStyle = barColor;
+      var by = padT + ih - h;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, by, barW, h, 3); else ctx.rect(x, by, barW, h);
+      ctx.fill();
+    });
+    ctx.fillStyle = labelColor; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+  var step = Math.ceil(n / 8);
+  series.forEach(function (r, i) {
+    if (i % step === 0 || i === n - 1) ctx.fillText(r.label, i * slot + slot / 2, H - 8);
+  });
+  cv.onmousemove = function (e) {
+    var rect = cv.getBoundingClientRect();
+    var i = Math.floor((e.clientX - rect.left) / slot);
+    if (i < 0 || i >= n) return;
+    var r = series[i], tip = $('#chartTip');
+    if (!tip) return;
+    tip.textContent = r.label + ' — ' + fmt(r.visits) + ' pageviews · ' + fmt(r.unique) + ' unique';
+    tip.style.left = Math.min(W - 180, i * slot + 6) + 'px';
+    tip.style.top = '6px';
+    tip.style.opacity = '1';
+  };
+  cv.onmouseleave = function () { var t = $('#chartTip'); if (t) t.style.opacity = '0'; };
+}
+
+/* ---------- projects ---------- */
+function renderProjects() {
+  var box = $('#projectsContent');
+  if (!loaded) return;
+  if (!projects.length) { box.innerHTML = noProjectState(); return; }
+  var rows = projects.map(function (p) {
+    return '<tr>' +
+      '<td><b>' + esc(p.name) + '</b><div class="td-sub mono">' + esc(p.url || 'no URL set') + '</div></td>' +
+      '<td><span class="badge">' + esc(p.platform || 'HTML') + '</span></td>' +
+      '<td><span class="mono" style="font-size:12px">' + esc(p.trackId) + '</span> <button class="btn btn-small" data-action="copy" data-copy-text="' + p.trackId + '" data-copy-msg="Tracking ID copied.">Copy</button></td>' +
+      '<td>' + fmt(p.events_total) + '<div class="td-sub">last: ' + esc(ago(p.last_event_at)) + '</div></td>' +
+      '<td>' + statusBadge(p) + '</td>' +
+      '<td><div class="row-actions">' +
+        '<button class="btn btn-small btn-dark" data-action="open-project" data-project-id="' + p.id + '">Dashboard</button>' +
+        '<button class="btn btn-small" data-action="open-project-integration" data-project-id="' + p.id + '">&lt;/&gt; Code</button>' +
+        '<button class="text-btn" data-action="delete-project" data-project-id="' + p.id + '">Delete</button>' +
+      '</div></td></tr>';
+  }).join('');
+  box.innerHTML = '<div class="card" style="padding:6px 20px"><div class="table-wrap"><table><thead><tr><th>Project</th><th>Platform</th><th>Tracking ID</th><th>Events</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+}
+function deleteProject(id) {
+  var p = projects.find(function (x) { return x.id === id; });
+  if (!p) return;
+  if (!confirm('Delete "' + p.name + '" and all its recorded events? This cannot be undone.')) return;
+  api('/api/projects/' + id, { method: 'DELETE' }).then(function () {
+    if (activeId === id) { activeId = ''; storeSet('hexa_project_id', null); }
+    toast('Project deleted.');
+    loadAll(false);
+  }).catch(function (e) { toast('Delete failed: ' + e.message, 'err'); });
+}
+
+/* ---------- visitors ---------- */
+function renderVisitors() {
+  var box = $('#visitorsContent');
+  if (!loaded) return;
+  var p = project();
+  if (!p) { box.innerHTML = noProjectState(); return; }
+  var q = visitorQuery.toLowerCase();
+  var rows = visitorsData.filter(function (v) {
+    if (!q) return true;
+    var hay = [v.visitor_id, v.browser, v.os, v.device, v.last_page, (v.paths || []).join(' '), v.referrer].join(' ').toLowerCase();
+    return hay.indexOf(q) !== -1;
+  });
+  var mobiles = visitorsData.filter(function (v) { return v.device === 'Mobile'; }).length;
+  var avgDur = visitorsData.length ? Math.round(visitorsData.reduce(function (a, v) { return a + (v.duration_sec || 0); }, 0) / visitorsData.length) : 0;
+
+  var head =
+    '<div class="mini-grid">' +
+      miniStat(String(visitorsData.length), 'sessions in range', 'visitors') +
+      miniStat(fmt(stats ? stats.unique_visitors : 0), 'unique visitors', 'visitors') +
+      miniStat(dur(avgDur), 'avg. session time', 'visitors') +
+      miniStat(visitorsData.length ? Math.round(mobiles / visitorsData.length * 100) + '%' : '—', 'sessions on mobile', 'visitors') +
+    '</div>' +
+    '<div class="card"><div class="card-head"><div><h3>Sessions</h3><p>Visitor IDs are generated in each visitor\'s browser (localStorage) — no names or accounts are known unless they submit feedback.</p></div>' +
+    '<div class="search-box"><input id="visitorSearch" placeholder="Search browser, device, page…" value="' + esc(visitorQuery) + '"></div></div>';
+
+  if (!visitorsData.length) {
+    box.innerHTML = head + '<div class="empty-inline">No sessions recorded in this range yet.<br>When someone opens your connected website, their session will be listed here.</div></div>';
+  } else {
+    var body = rows.map(function (v) {
+      return '<tr>' +
+        '<td><span class="mono" style="font-size:12.5px;font-weight:600">' + esc(shortId(v.visitor_id) || '—') + '</span><div class="td-sub">' + esc(v.browser || '') + (v.os ? ' · ' + esc(v.os) : '') + '</div></td>' +
+        '<td>' + dt(v.started_at) + '<div class="td-sub">' + esc(ago(v.started_at)) + '</div></td>' +
+        '<td>' + v.pages + '<div class="td-sub mono" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + esc((v.paths || []).join(', ')) + '">' + esc((v.paths || []).join(' → ')) + '</div></td>' +
+        '<td class="mono" style="font-size:12.5px">' + esc(v.last_page || '') + '</td>' +
+        '<td>' + dur(v.duration_sec) + '</td>' +
+        '<td>' + esc(v.device || '') + '<div class="td-sub">' + esc(v.language || '') + (v.timezone ? ' · ' + esc(v.timezone) : '') + '</div></td>' +
+        '<td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + esc(v.referrer || '') + '">' + esc(domainOf(v.referrer) || '—') + '</td>' +
+        '</tr>';
+    }).join('');
+    box.innerHTML = head +
+      '<div class="table-wrap"><table><thead><tr><th>Visitor</th><th>Session started</th><th>Pages</th><th>Last page</th><th>Time on site</th><th>Device</th><th>Referrer</th></tr></thead><tbody>' +
+      (body || '<tr><td colspan="7"><div class="empty-inline">No sessions match your search.</div></td></tr>') +
+      '</tbody></table></div></div>';
+  }
+  var input = $('#visitorSearch');
+  if (input) input.addEventListener('input', function (e) {
+    visitorQuery = e.target.value;
+    var pos = e.target.selectionStart;
+    renderVisitors();
+    var again = $('#visitorSearch');
+    if (again) { again.focus(); again.setSelectionRange(pos, pos); }
+  });
+  var exp = $('#exportBtn'); if (exp) exp.style.display = visitorsData.length ? '' : 'none';
+}
+function exportVisitorsCSV() {
+  var head = 'Visitor ID,Browser,OS,Device,Started,Pages,Paths,Last page,Duration (sec),Language,Timezone,Referrer\n';
+  var body = visitorsData.map(function (v) {
+    var vals = [shortId(v.visitor_id), v.browser, v.os, v.device, new Date(v.started_at * 1000).toISOString(), v.pages, (v.paths || []).join('>'), v.last_page, v.duration_sec, v.language, v.timezone, v.referrer];
+    return vals.map(function (x) { return '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"'; }).join(',');
+  }).join('\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([head + body], { type: 'text/csv' }));
+  a.download = 'hexa-visitors.csv';
+  a.click();
+  toast('CSV exported.');
+}
+
+/* ---------- engagement ---------- */
+function renderEngagement() {
+  var box = $('#engagementContent');
+  if (!loaded) return;
+  var p = project();
+  if (!p) { box.innerHTML = noProjectState(); return; }
+  var e = engagementData || { clicks_by_target: [], clicks_by_section: [], section_views: [], pages: [] };
+  var has = e.clicks_by_target.length || e.section_views.length || e.pages.length;
+  if (!has) {
+    box.innerHTML = notConnectedBanner(p) +
+      '<div class="card"><div class="empty-inline">No engagement data yet.<br>Clicks, section views, time on page and scroll depth are recorded automatically by the tracking script once it is installed on your website.</div></div>';
+    return;
+  }
+  var pagesRows = e.pages.map(function (r) {
+    return '<tr><td class="mono" style="font-size:12.5px">' + esc(r.path) + '</td><td>' + fmt(r.visits) + '</td><td>' + dur(r.avg_duration_sec) + '</td><td>' + r.avg_scroll_pct + '%</td></tr>';
+  }).join('');
+  box.innerHTML =
+    '<div class="grid-2">' +
+      '<div class="card"><div class="card-head"><div><h3>Most-clicked elements</h3><p>Link / button text that visitors actually click</p></div></div>' + barsHtml(e.clicks_by_target, 'clicks') + '</div>' +
+      '<div class="card"><div class="card-head"><div><h3>Sections people view</h3><p>Sections visible on screen for at least a second. Add <span class="mono">data-hexa-section="Pricing"</span> to label your own sections.</p></div></div>' +
+        (e.section_views.length ? barsHtml(e.section_views, 'views') :
+          '<div class="empty-inline">No section views recorded yet.</div>') +
+        (e.clicks_by_section.length ?
+          '<div style="border-top:1px solid #f3f4f6;margin-top:14px;padding-top:14px"><h3 style="font-size:13.5px;margin-bottom:10px">Clicks by section</h3>' + barsHtml(e.clicks_by_section, 'clicks') + '</div>' : '') +
+      '</div>' +
+    '</div>' +
+    '<div class="grid-2">' +
+      '<div class="card"><div class="card-head"><div><h3>Time on page</h3><p>Average time and scroll depth per page</p></div></div>' +
+        (e.pages.length ?
+          '<div class="table-wrap"><table style="min-width:0"><thead><tr><th>Page</th><th>Exits recorded</th><th>Avg. time</th><th>Avg. scroll</th></tr></thead><tbody>' + pagesRows + '</tbody></table></div>' :
+          '<div class="empty-inline">No page-exit timing data yet.</div>') +
+      '</div>' +
+      '<div class="card"><div class="card-head"><div><h3>Audience</h3><p>Devices, browsers and referrers in range</p></div></div>' +
+        '<h3 style="font-size:13.5px;margin-bottom:10px">Devices</h3>' + barsHtml(e.devices) +
+        '<div style="border-top:1px solid #f3f4f6;margin-top:14px;padding-top:14px"><h3 style="font-size:13.5px;margin-bottom:10px">Browsers</h3>' + barsHtml(e.browsers) + '</div>' +
+        '<div style="border-top:1px solid #f3f4f6;margin-top:14px;padding-top:14px"><h3 style="font-size:13.5px;margin-bottom:10px">Referrers</h3>' + barsHtml((e.referrers || []).map(function (r) { return { key: domainOf(r.key) || r.key, count: r.count }; })) + '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+/* ---------- feedback ---------- */
+function renderFeedback() {
+  var box = $('#feedbackContent');
+  if (!loaded) return;
+  var p = project();
+  if (!p) { box.innerHTML = noProjectState(); return; }
+  var list = feedbackData.filter(function (f) {
+    if (feedbackFilter === 'open') return !f.resolved;
+    if (feedbackFilter === 'resolved') return f.resolved;
+    return true;
+  });
+  var rated = feedbackData.filter(function (f) { return f.rating > 0; });
+  var avg = rated.length ? (rated.reduce(function (a, f) { return a + f.rating; }, 0) / rated.length).toFixed(1) : '—';
+  var open = feedbackData.filter(function (f) { return !f.resolved; }).length;
+
+  var filters =
+    '<div class="filter-row" style="margin-bottom:14px">' +
+      chip('all', 'All') + chip('open', 'Open') + chip('resolved', 'Resolved') +
+    '</div>';
+  function chip(v, label) {
+    return '<button class="chip-btn' + (feedbackFilter === v ? ' active' : '') + '" data-ff="' + v + '">' + label + '</button>';
+  }
+
+  var items = list.map(function (f) {
+    var stars = f.rating ? ('<span class="stars">' + '★'.repeat(f.rating) + '☆'.repeat(5 - f.rating) + '</span>') : '';
+    return '<div class="list-item"><div class="body">' +
+      '<b>“' + esc(f.message) + '”</b>' +
+      '<p>' + stars + (f.name ? ' · ' + esc(f.name) : '') + (f.email ? ' · ' + esc(f.email) : '') +
+      ' · page <span class="mono">' + esc(f.page) + '</span> · ' + dt(f.created_at) + ' (' + ago(f.created_at) + ')</p></div>' +
+      (f.resolved ? '<span class="badge green">Resolved</span>' : '<span class="badge amber">Open</span>') +
+      '<button class="btn btn-small" data-action="resolve-feedback" data-feedback-id="' + f.id + '" data-resolved="' + (f.resolved ? '0' : '1') + '">' + (f.resolved ? 'Reopen' : 'Mark resolved') + '</button>' +
+      '</div>';
+  }).join('');
+
+  box.innerHTML =
+    '<div class="mini-grid">' +
+      miniStat(String(feedbackData.length), 'total submissions', 'feedback') +
+      miniStat(avg + (avg !== '—' ? ' / 5' : ''), 'average rating', 'feedback') +
+      miniStat(String(open), 'open', 'feedback') +
+      miniStat(String(feedbackData.filter(function (f) { return f.rating >= 4; }).length), 'rated 4–5 stars', 'feedback') +
+    '</div>' + filters +
+    '<div class="card">' +
+      (feedbackData.length ? items || '<div class="empty-inline">Nothing in this filter.</div>'
+        : '<div class="empty-inline">No feedback received yet.<br>The tracking script adds a small “Feedback” button to your website. Anything submitted there appears here.</div>') +
+    '</div>';
+  var row = box.querySelector('.filter-row');
+  if (row) row.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ff]'); if (!b) return;
+    feedbackFilter = b.dataset.ff; renderFeedback();
+  });
+}
+function resolveFeedback(id, resolved) {
+  apiPost('/api/feedback/resolve', { id: id, resolved: resolved }).then(function () {
+    toast(resolved ? 'Feedback marked resolved.' : 'Feedback reopened.');
+    loadAll(false);
+  }).catch(function (e) { toast('Failed: ' + e.message, 'err'); });
+}
+
+/* ---------- errors ---------- */
+function renderErrors() {
+  var box = $('#errorsContent');
+  if (!loaded) return;
+  var p = project();
+  if (!p) { box.innerHTML = noProjectState(); return; }
+  var open = errorsData.errors || [], resolved = errorsData.resolved || [];
+  var totalOcc = open.reduce(function (a, e) { return a + e.count; }, 0);
+
+  function errItem(e, isResolved) {
+    return '<div class="list-item" style="align-items:flex-start"><span class="type-dot error"></span><div class="body">' +
+      '<b class="mono" style="font-size:12.5px">' + esc(e.message) + '</b>' +
+      '<p>Page <span class="mono">' + esc(e.page) + '</span> · ' + esc(e.browser || '') + (e.os ? ' · ' + esc(e.os) : '') + (e.device ? ' · ' + esc(e.device) : '') +
+      ' · first seen ' + dt(e.first_at) + ' · last seen ' + dt(e.last_at) + ' · <b style="color:var(--red)">' + fmt(e.count) + ' occurrence' + (e.count === 1 ? '' : 's') + '</b></p>' +
+      (e.stack ? '<details><summary>Stack trace</summary><pre>' + esc(e.stack) + '</pre></details>' : '') +
+      '</div>' +
+      (isResolved ? '<span class="badge green">Resolved</span>' : '<span class="badge red">Open</span>') +
+      '<button class="btn btn-small js-resolve-error" data-resolved="' + (isResolved ? '1' : '0') + '">' + (isResolved ? 'Reopen' : 'Mark resolved') + '</button>' +
+      '</div>';
+  }
+  // encode message/page on the button via dataset indices instead of inline strings
+  box.innerHTML =
+    '<div class="mini-grid">' +
+      miniStat(String(open.length), 'open error types', 'errors') +
+      miniStat(fmt(totalOcc), 'occurrences (open)', 'errors') +
+      miniStat(String(resolved.length), 'resolved types', 'errors') +
+      miniStat(fmt((stats && stats.errors) || 0), 'errors in range', 'errors') +
+    '</div>' +
+    '<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h3>Open errors</h3><p>Grouped by message + page. Resolving records the time — if the same error happens again afterwards, it reopens here.</p></div></div>' +
+      (open.length ? open.map(function (e) { return errItem(e, false); }).join('')
+        : '<div class="empty-inline">No errors recorded from your websites yet.<br>JavaScript errors on pages with the tracking script installed will be listed here.</div>') +
+    '</div>' +
+    (resolved.length ?
+      '<div class="card"><div class="card-head"><div><h3>Resolved</h3></div></div>' + resolved.map(function (e) { return errItem(e, true); }).join('') + '</div>' : '');
+
+  // wire resolve buttons with real values (avoids quote escaping issues)
+  var all = open.map(function (e) { return { e: e, r: false }; }).concat(resolved.map(function (e) { return { e: e, r: true }; }));
+  var btns = box.querySelectorAll('.js-resolve-error');
+  btns.forEach(function (btn, i) {
+    var item = all[i]; if (!item) return;
+    
+    btn.addEventListener('click', function () {
+      btn.disabled = true; btn.textContent = 'Saving…';
+      apiPost('/api/errors/resolve', { projectId: p.id, message: item.e.message, page: item.e.page, resolved: !item.r })
+        .then(function () { toast(item.r ? 'Error reopened.' : 'Error marked resolved.'); loadAll(false); })
+        .catch(function (err) { toast('Failed: ' + err.message, 'err'); btn.disabled = false; });
+    });
+  });
+}
+
+/* ---------- activity ---------- */
+var TYPE_LABEL = { pageview: 'Pageview', click: 'Click', error: 'Error', api_error: 'API error', feedback: 'Feedback', engagement: 'Engagement', section: 'Section view', test: 'Test', custom: 'Custom event' };
+function activityListHtml(list) {
+  if (!list.length) return '<div class="empty-inline">No events received yet.</div>';
+  return list.map(function (a) {
+    var cls = a.test ? 'test' : a.type;
+    var label = a.test ? 'Test' : (TYPE_LABEL[a.type] || a.type);
+    var detail = a.detail || a.page || '';
+    return '<div class="list-item"><span class="type-dot ' + esc(cls) + '"></span><div class="body">' +
+      '<b>' + esc(label) + ' <span class="mono" style="font-size:12px;font-weight:500">' + esc(a.page || '') + '</span></b>' +
+      (detail ? '<p>' + esc(detail) + '</p>' : '') +
+      '<p>' + esc(a.browser || '') + (a.device ? ' · ' + esc(a.device) : '') + '</p></div>' +
+      '<span class="list-time">' + esc(ago(a.created_at)) + '</span></div>';
+  }).join('');
+}
+function renderActivity() {
+  var box = $('#activityContent');
+  if (!loaded) return;
+  var p = project();
+  if (!p) { box.innerHTML = noProjectState(); return; }
+  box.innerHTML = '<div class="card">' + activityListHtml(activityData) + '</div>';
+}
+
+/* ---------- connect / integration ---------- */
+function snippetHtml(base, trackId) {
+  return '<!-- Hexa Admin Board: paste this ONE line before </body> -->\n' +
+    '<script async src="' + base + '/h.js" data-track-id="' + trackId + '" data-feedback="true"><\/script>';
+}
+function snippetReact(base, trackId) {
+  return '// React: load the Hexa script once (e.g. in your root component)\n' +
+    'import { useEffect } from "react";\n\n' +
+    'export default function App() {\n' +
+    '  useEffect(() => {\n' +
+    '    const s = document.createElement("script");\n' +
+    '    s.src = "' + base + '/h.js";\n' +
+    '    s.async = true;\n' +
+    '    s.dataset.trackId = "' + trackId + '";\n' +
+    '    s.dataset.feedback = "true";\n' +
+    '    document.body.appendChild(s);\n' +
+    '  }, []);\n\n' +
+    '  return (/* your app */ null);\n' +
+    '}';
+}
+function snippetNext(base, trackId) {
+  return '// Next.js (app router): add to app/layout.tsx inside <body>\n' +
+    'import Script from "next/script";\n\n' +
+    '<Script src="' + base + '/h.js" strategy="afterInteractive"\n' +
+    '        data-track-id="' + trackId + '" data-feedback="true" />';
+}
+function currentSnippet() {
+  var p = project(); if (!p) return '';
+  var base = endpointBase();
+  if (codeTab === 'react') return snippetReact(base, p.trackId);
+  if (codeTab === 'next') return snippetNext(base, p.trackId);
+  return snippetHtml(base, p.trackId);
+}
+var TAB_HINTS = {
+  html: 'Paste this one line just before the closing </body> tag of your site. It also works in the <head>.',
+  react: 'Add the effect once in your root component. Page changes in a SPA are tracked as new pageviews only on full reloads — for route-level tracking also call Hexa.track("pageview") on route change.',
+  next: 'Add the <Script> component once in your root layout. It loads after the page becomes interactive.'
+};
+function renderIntegration() {
+  var box = $('#integrationContent');
+  if (!loaded) return;
+  var p = project();
+  if (!p) {
+    box.innerHTML =
+      '<div class="notice amber"><div><b>There is no code to show yet — because there is no project yet.</b><br>' +
+      'Your connect code contains a unique Tracking ID for one website. Create that project below, and the code is generated instantly on this same page.</div></div>' +
+      '<div class="grid-2" style="grid-template-columns:1.2fr 1fr;align-items:start">' +
+        '<div class="card"><div class="card-head"><div><h3>Step 1 — Create your project</h3><p>This generates your personal connect code.</p></div></div>' +
+          '<form id="connectProjectForm">' +
+            '<div class="field"><label for="cpName">Project name *</label><input id="cpName" placeholder="e.g. My company website" required></div>' +
+            '<div class="field"><label for="cpUrl">Website URL</label><input id="cpUrl" placeholder="e.g. https://www.example.com"></div>' +
+            '<div class="field"><label for="cpPlatform">Platform</label><select id="cpPlatform">' +
+              '<option>HTML</option><option>React</option><option>Next.js</option><option>WordPress</option><option>Shopify</option><option>Other</option>' +
+            '</select><div class="hint">Only used for labels and instructions — the tracking code itself works on any website.</div></div>' +
+            '<button type="submit" class="btn btn-dark" id="connectCreateBtn">Create project &amp; get code →</button>' +
+          '</form></div>' +
+        '<div class="card"><div class="card-head"><div><h3>Then what?</h3></div></div><div class="check-list">' +
+          '<div><i class="done">✓</i><span><b>Step 1:</b> Create the project above — your code appears here immediately.</span></div>' +
+          '<div><i>○</i><span><b>Step 2:</b> Copy the one-line code and paste it into your website (before <span class="mono">&lt;/body&gt;</span>).</span></div>' +
+          '<div><i>○</i><span><b>Step 3:</b> Click “Send connection test”, then open your website — its first real visit lands in this panel.</span></div>' +
+        '</div></div>' +
+      '</div>';
+    var cform = document.querySelector('#connectProjectForm');
+    if (cform) cform.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = document.querySelector('#connectCreateBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Creating…'; }
+      apiPost('/api/projects', {
+        name: document.querySelector('#cpName').value.trim(),
+        url: document.querySelector('#cpUrl').value.trim(),
+        platform: document.querySelector('#cpPlatform').value
+      }).then(function (data) {
+        activeId = data.project.id;
+        storeSet('hexa_project_id', activeId);
+        return loadAll(false);
+      }).then(function () {
+        switchView('integration');
+        toast('Project created — copy the code below and paste it into your website.');
+      }).catch(function (err) {
+        setBackendError(err);
+        toast('Could not create project — the server is not reachable. Start server.py and open the dashboard through it, then try again.', 'err');
+        if (btn) { btn.disabled = false; btn.textContent = 'Create project & get code →'; }
+      });
+    });
+    return;
+  }
+  var base = endpointBase();
+  var tabs = [['html', 'HTML / any website'], ['react', 'React'], ['next', 'Next.js']];
+  box.innerHTML =
+    '<div class="grid-main" style="grid-template-columns:1.7fr 1fr;align-items:start">' +
+      '<div>' +
+        '<div class="card" style="margin-bottom:14px">' +
+          '<div class="card-head"><div><h3>1 · Copy this code into <b>' + esc(p.name) + '</b></h3><p>Server endpoint: <span class="mono">' + esc(base) + '</span></p></div>' +
+          statusBadge(p) + '</div>' +
+          '<div style="margin-bottom:10px"><label style="font-size:12.5px;font-weight:600;display:block;margin-bottom:6px">Hexa server URL (where this dashboard is hosted)</label>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="endpointInput" class="mono" value="' + esc(base) + '" style="flex:1;min-width:220px;border:1px solid var(--border-strong);border-radius:8px;padding:9px 12px;font-size:13px">' +
+          '<button class="btn" data-action="save-endpoint">Use this URL</button></div>' +
+          '<div style="font-size:12px;color:var(--muted);margin-top:6px">The snippet sends data to this URL. If you move the dashboard to another domain, update it here and re-copy the code.</div></div>' +
+          '<div class="segmented" id="codeTabs" style="margin-bottom:0;border-radius:8px 8px 0 0">' +
+            tabs.map(function (t) { return '<button data-tab="' + t[0] + '"' + (codeTab === t[0] ? ' class="active"' : '') + '>' + t[1] + '</button>'; }).join('') +
+          '</div>' +
+          '<div style="position:relative"><div class="code-box"><button class="btn btn-small copy-btn" id="copySnippetBtn">Copy code</button><pre id="snippetPre"></pre></div></div>' +
+          '<p style="font-size:12.5px;color:var(--muted);margin-top:11px;line-height:1.6">' + esc(TAB_HINTS[codeTab]) + '<br><b style="color:var(--text)">WordPress:</b> paste the HTML line with a header/footer plugin (e.g. “Insert Headers and Footers”) or your theme footer. <b style="color:var(--text)">Shopify:</b> add it in theme.liquid before &lt;/body&gt;.</p>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="card-head"><div><h3>2 · Verify the connection</h3><p>These buttons send a real event from this browser to the server (marked “Test” in Activity, excluded from statistics).</p></div></div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+            '<button class="btn btn-dark" data-action="send-test" data-test-type="test">Send connection test</button>' +
+            '<button class="btn" data-action="send-test" data-test-type="pageview">Test pageview</button>' +
+            '<button class="btn" data-action="send-test" data-test-type="click">Test click</button>' +
+            '<button class="btn" data-action="send-test" data-test-type="error">Test error</button>' +
+            '<button class="btn" data-action="send-test" data-test-type="feedback">Test feedback</button>' +
+          '</div>' +
+          '<div id="testStatus" style="font-size:13px;color:var(--muted);margin-top:12px;line-height:1.6"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h3>Connection</h3></div></div><div class="kv-list">' +
+          kvRow('Project', esc(p.name)) +
+          kvRow('Website', esc(p.url || '—')) +
+          kvRow('Platform', esc(p.platform || 'HTML')) +
+          '<div class="kv"><span>Tracking ID</span><b class="mono" style="font-size:12px">' + esc(p.trackId) + ' <button class="btn btn-small" data-action="copy" data-copy-text="' + p.trackId + '" data-copy-msg="Tracking ID copied.">Copy</button></b></div>' +
+          kvRow('Real events received', fmt(p.events_total)) +
+          kvRow('Last event', p.last_event_at ? esc(dt(p.last_event_at)) + ' (' + esc(ago(p.last_event_at)) + ')' : 'Never') +
+        '</div></div>' +
+        '<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h3>Setup checklist</h3></div></div><div class="check-list">' +
+          checkRow(true, 'Project created') +
+          checkRow(p.test_events_total > 0 || p.events_total > 0, 'Server received at least one event (test or real)') +
+          checkRow(p.events_total > 0, 'Real visitor data arriving from your website') +
+          checkRow(p.events_total > 0, 'Errors &amp; feedback capture active on that site') +
+        '</div></div>' +
+        '<div class="card"><div class="card-head"><div><h3>What the script captures</h3></div></div><div class="capture-grid">' +
+          cap('Pageviews + referrer + UTM') + cap('Unique visitors (browser ID)') +
+          cap('Time on page & scroll depth') + cap('Clicks: element + section') +
+          cap('Section views & time per section') + cap('JS errors + failed API calls') +
+          cap('Feedback widget submissions') + cap('Device, browser, language, timezone') +
+        '</div><p style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6">No names/emails are collected unless a visitor types them into the feedback form. Add <span class="mono">data-hexa-section="Name"</span> to any section to label it in reports.</p></div>' +
+      '</div>' +
+    '</div>';
+  var pre = $('#snippetPre'); if (pre) pre.textContent = currentSnippet();
+  var copyBtn = $('#copySnippetBtn');
+  if (copyBtn) copyBtn.addEventListener('click', function () { copyText(currentSnippet(), 'Tracking code copied — paste it into your website.'); });
+  var tabsBox = $('#codeTabs');
+  if (tabsBox) tabsBox.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]'); if (!b) return;
+    codeTab = b.dataset.tab; renderIntegration();
+  });
+}
+function kvRow(k, v) { return '<div class="kv"><span>' + k + '</span><b>' + v + '</b></div>'; }
+function checkRow(done, label) {
+  return '<div><i class="' + (done ? 'done' : '') + '">' + (done ? '✓' : '○') + '</i><span>' + label + '</span></div>';
+}
+function cap(t) { return '<div><i>✓</i><span>' + t + '</span></div>'; }
+function saveEndpoint() {
+  var v = ($('#endpointInput').value || '').trim().replace(/\/$/, '');
+  if (!/^https?:\/\//.test(v)) { toast('Enter a full URL starting with https://', 'err'); return; }
+  storeSet('hexa_endpoint', v);
+  renderIntegration();
+  toast('Endpoint updated. Snippet now points to ' + v);
+}
+function sendTest(type) {
+  var p = project(); if (!p) return;
+  var statusEl = $('#testStatus');
+  function setStatus(html) { var el = $('#testStatus'); if (el) el.innerHTML = html; }
+  setStatus('Sending…');
+  var payload = {
+    type: type, trackId: p.trackId, test: true,
+    url: location.href, path: '/__hexa_test', title: 'Hexa connection test',
+    referrer: '', visitorId: 'dashboard-test', sessionId: 'dashboard-test-session',
+    language: navigator.language || '', timezone: '', userAgent: navigator.userAgent,
+    clientTs: Date.now()
+  };
+  if (type === 'click') { payload.section = 'Dashboard test'; payload.target = { tag: 'button', text: 'Test click button', id: '' }; }
+  if (type === 'error') { payload.error = { message: 'Test error sent from Hexa dashboard', stack: 'at sendTest (dashboard)' }; }
+  if (type === 'feedback') { payload.feedback = { rating: 5, message: 'Test feedback from the Hexa dashboard — delete the project\'s test data anytime by clearing events.', email: '', name: '' }; }
+  if (type === 'engagement') { payload.durationSec = 42; payload.scrollPct = 75; }
+  apiPost('/api/track', payload).then(function (res) {
+    /* Refresh FIRST, then show the result — loadAll() re-renders this page and would wipe the status text. */
+    return loadAll(false).then(function () {
+      setStatus('<span style="color:var(--green);font-weight:600">Received by the server</span> — event #' + res.id + '. Check the Activity page (marked “Test”). Now visitors on your real website will be recorded the same way, without the Test flag.');
+      toast('Test event received by server (event #' + res.id + ').');
+    });
+  }).catch(function (e) {
+    setStatus('<span style="color:var(--red);font-weight:600">Failed:</span> ' + esc(e.message) + '. Make sure server.py is running and the endpoint URL above is correct.');
+    toast('Test failed: ' + e.message, 'err');
+  });
+}
+
+/* ---------- legal pages ---------- */
+function legalShell(title, subtitle, toc, body) {
+  var updated = '26 December 2026';
+  return '<div class="legal">' +
+    '<div class="legal-hero card">' +
+      '<h1>' + title + '</h1>' +
+      '<p class="sub">' + subtitle + '</p>' +
+      '<div class="legal-meta"><span class="badge">Last updated: ' + updated + '</span><span class="badge">Effective: ' + updated + '</span></div>' +
+    '</div>' +
+    '<div class="legal-toc">' + toc + '</div>' +
+    '<div class="legal-doc">' + body +
+      '<div class="rule"></div>' +
+      '<p style="font-size:12.5px;color:var(--faint);margin-top:16px">© 2026 Hexa Admin Board · Made by Taieson</p>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderPrivacy() {
+  var box = $('#privacyContent');
+  if (!box) return;
+  box.innerHTML = legalShell(
+    'Privacy Policy',
+    'Hexa Admin Board (“Hexa”, “we”, “us”) explains what data is collected when you use this dashboard or when the tracking script runs on a website you own or control — and how that data is handled.',
+    '<a href="#privacy-1">1. Scope</a><a href="#privacy-2">2. What we collect</a><a href="#privacy-3">3. How it is used</a><a href="#privacy-4">4. Storage</a><a href="#privacy-5">5. Cookies &amp; storage</a><a href="#privacy-6">6. Feedback</a><a href="#privacy-7">7. Sharing</a><a href="#privacy-8">8. Retention</a><a href="#privacy-9">9. Your rights</a><a href="#privacy-10">10. Children</a><a href="#privacy-11">11. Changes</a><a href="#privacy-12">12. Contact</a>',
+    '<h2 id="privacy-1">1. Scope</h2>' +
+    '<p>This policy covers Hexa Admin Board and the tracking script it provides. It does not cover other parts of your website, your hosting provider’s own practices, or any third-party tool you add alongside Hexa.</p>' +
+    '<p>This page is a template. Replace the contact details and any jurisdiction-specific wording with your own before publishing it, and ask a professional to review it if you need legal advice.</p>' +
+
+    '<h2 id="privacy-2">2. Information collected</h2>' +
+    '<h3>Automatically, by the tracking script</h3>' +
+    '<ul>' +
+    '<li><b>Page information:</b> the page URL or path, page title, referrer, and UTM parameters (source, medium, campaign) when they are present.</li>' +
+    '<li><b>Visitor identifiers:</b> a random visitor ID and session ID generated in the visitor’s browser and stored in that browser’s localStorage/sessionStorage. They are not derived from a name, email address or account.</li>' +
+    '<li><b>Device and browser data:</b> browser, operating system, device type, language, timezone and the user-agent string reported by the visitor’s browser.</li>' +
+    '<li><b>Engagement:</b> time on page, scroll depth, clicks (element text/tag and any section label you add), section views and time spent per section.</li>' +
+    '<li><b>Errors:</b> JavaScript errors, stack traces, and failed network/API requests (HTTP 5xx or network failures), including the page where they occurred.</li>' +
+    '<li><b>Feedback:</b> the rating, the message, and any name or email the visitor types into the feedback widget.</li>' +
+    '<li><b>Timestamps</b> and a test flag that separates your own test events from real visitor events.</li>' +
+    '</ul>' +
+    '<h3>Not collected by default</h3>' +
+    '<p>Hexa does not ask for names, email addresses, passwords or payment details, does not read the contents of pages or form fields, and does not collect precise GPS location. If you add your own code that sends personal data, you are responsible for it; this policy only covers what Hexa processes.</p>' +
+
+    '<h2 id="privacy-3">3. How the information is used</h2>' +
+    '<ul>' +
+    '<li>Showing you analytics: pageviews, visitors, engagement, top pages, devices, referrers, errors and feedback.</li>' +
+    '<li>Debugging and improving Hexa: fixing tracking issues, diagnosing errors, and understanding how the feature is used.</li>' +
+    '<li>Responding to feedback submitted through the widget or to you directly.</li>' +
+    '<li>Keeping the service secure and working, including abuse prevention (usually in aggregate).</li>' +
+    '</ul>' +
+    '<p>We do not use this data to build individual advertising profiles, and we do not sell it.</p>' +
+
+    '<h2 id="privacy-4">4. How data is stored and where</h2>' +
+    '<p>Events are stored in a SQLite database (hexa.db) on the machine running the Hexa server, or on the hosting service you choose for it. The dashboard and the tracking endpoint are the same service. Your hosting provider may process data on your behalf to run that server. Limit access to you or people you authorize, use HTTPS, and protect the server and database. Do not expose the dashboard publicly without access control.</p>' +
+
+    '<h2 id="privacy-5">5. Cookies and local storage</h2>' +
+    '<p>The tracking script uses the visitor’s browser storage (localStorage/sessionStorage) to keep a random visitor/session ID so visits can be grouped. It does not use third-party advertising cookies and does not load trackers from other advertisers. The dashboard itself may use browser storage to remember your selected project, date range and theme. Clearing this data may split future sessions from older ones.</p>' +
+
+    '<h2 id="privacy-6">6. Feedback and personal data you send</h2>' +
+    '<p>If a visitor enters a name or email in the feedback widget, it is stored with the message so you can reply, and it appears on the Feedback page. You can mark feedback as resolved, and deleting the project removes its feedback. If you contact us, we use what you provide to answer you.</p>' +
+
+    '<h2 id="privacy-7">7. Sharing</h2>' +
+    '<p>We do not sell or rent data. Dashboard data is visible to you (the project owner) and to anyone you give access to. We may disclose data if required by law or to protect rights and safety. A hosting provider may process data only to provide the hosting service.</p>' +
+
+    '<h2 id="privacy-8">8. How long we keep it</h2>' +
+    '<p>Events are kept until you delete the project or the dashboard data. Deleting a project removes its events, feedback and resolutions. Delete old projects or data you no longer need. If you use a host, that host’s backup retention may apply separately.</p>' +
+
+    '<h2 id="privacy-9">9. Your rights</h2>' +
+    '<p>Depending on where you and your visitors are located, you may have rights such as access, correction, deletion, portability or objection. You can export session data from the Visitors page (CSV) and delete a project to remove its data. To make a request, contact us at <b>[your email address]</b>. We may need to verify your identity and may keep limited records where the law requires.</p>' +
+
+    '<h2 id="privacy-10">10. Children</h2>' +
+    '<p>Hexa is not directed to children under 13 (or the applicable age in your country). Do not knowingly send personal data from a child. If you believe a child has submitted data, contact us and we will take steps to delete it.</p>' +
+
+    '<h2 id="privacy-11">11. Changes</h2>' +
+    '<p>We may update this policy as the service or the law changes. The “Last updated” date shows the current version. Material changes will be noticed in the dashboard or by other reasonable means.</p>' +
+
+    '<h2 id="privacy-12">12. Contact</h2>' +
+    '<p>Hexa Admin Board · Made by Taieson<br>Email: <b>[your email address]</b><br>Postal address (optional): [your address]</p>'
+  );
+}
+
+function renderTerms() {
+  var box = $('#termsContent');
+  if (!box) return;
+  box.innerHTML = legalShell(
+    'Terms &amp; Conditions',
+    'The rules for using Hexa Admin Board, its dashboard and the tracking script you install on your own websites.',
+    '<a href="#terms-1">1. Acceptance</a><a href="#terms-2">2. The service</a><a href="#terms-3">3. Your responsibilities</a><a href="#terms-4">4. Acceptable use</a><a href="#terms-5">5. Your data</a><a href="#terms-6">6. IP</a><a href="#terms-7">7. No warranty</a><a href="#terms-8">8. Liability</a><a href="#terms-9">9. Termination</a><a href="#terms-10">10. Changes</a><a href="#terms-11">11. Law</a><a href="#terms-12">12. Contact</a>',
+    '<h2 id="terms-1">1. Acceptance</h2>' +
+    '<p>By using Hexa Admin Board, installing the tracking script, or creating a project, you agree to these Terms &amp; Conditions. If you do not agree, do not use the service.</p>' +
+
+    '<h2 id="terms-2">2. The service</h2>' +
+    '<p>Hexa is a self-hosted analytics and feedback dashboard: a server (server.py), a dashboard (index.html), and a tracking script (track.js, served as /h.js) that you install on websites you control. You are responsible for hosting the server, choosing a domain and keeping it running. Hexa does not provide hosting, a domain or a managed service unless you separately agree to one.</p>' +
+
+    '<h2 id="terms-3">3. Your responsibilities</h2>' +
+    '<ul>' +
+    '<li>Provide accurate project details and keep dashboard/server access secure.</li>' +
+    '<li>Only install the tracking script on sites you own or have permission to monitor, and only collect data you are allowed to collect.</li>' +
+    '<li>Comply with applicable privacy and advertising laws, and obtain any consent your jurisdiction requires before tracking visitors. Hexa does not provide a consent management tool.</li>' +
+    '<li>Keep your hosting secure: HTTPS, protected database, and no public dashboard access without authentication.</li>' +
+    '<li>Do not use Hexa to harass people, spy on them, or collect data unlawfully.</li>' +
+    '</ul>' +
+
+    '<h2 id="terms-4">4. Acceptable use</h2>' +
+    '<p>You must not use the service to violate any law, transmit malware, attempt unauthorized access to the server or other users’ data, overload the service, or redistribute the code or resell the service without permission. We may suspend access for misuse or security risk.</p>' +
+
+    '<h2 id="terms-5">5. Your data and content</h2>' +
+    '<p>You own the data you submit and the website content you monitor. You give Hexa a limited permission to store and process that data solely to provide the dashboard and analytics to you. If you host Hexa, you are the data controller for visitor data and you are responsible for notices and consents on your site.</p>' +
+
+    '<h2 id="terms-6">6. Intellectual property</h2>' +
+    '<p>Hexa, its code, design and documentation are provided by Taieson / the Hexa project and are protected by applicable law. These terms do not transfer ownership to you. You retain ownership of your projects, data and website content.</p>' +
+
+    '<h2 id="terms-7">7. No warranty</h2>' +
+    '<p>The service is provided “as is” and “as available”. We make no warranty that it will be error-free, uninterrupted, or fit for a particular purpose. You are responsible for testing the tracking script on your site before relying on it.</p>' +
+
+    '<h2 id="terms-8">8. Limitation of liability</h2>' +
+    '<p>To the maximum extent permitted by law, Hexa and its author are not liable for indirect, incidental or consequential losses, and total liability is limited to the amount you paid for the service (normally zero for self-hosted use). Nothing limits liability that cannot be limited by law.</p>' +
+
+    '<h2 id="terms-9">9. Termination</h2>' +
+    '<p>You can stop using Hexa at any time and delete your projects and data. We may suspend or end access if you breach these terms or misuse the service. Sections that by their nature should survive (for example liability and intellectual property) survive.</p>' +
+
+    '<h2 id="terms-10">10. Changes to these terms</h2>' +
+    '<p>We may update these terms; the “Last updated” date shows the current version. Continuing to use the service after a change means you accept the updated terms, unless the law says otherwise.</p>' +
+
+    '<h2 id="terms-11">11. Governing law</h2>' +
+    '<p>These terms are governed by the laws of [your country/state], without regard to conflict-of-law rules. Disputes will be handled in the courts of [your jurisdiction], unless the law says otherwise.</p>' +
+
+    '<h2 id="terms-12">12. Contact</h2>' +
+    '<p>Hexa Admin Board · Made by Taieson<br>Email: <b>[your email address]</b></p>'
+  );
+}
+
+/* ---------- settings ---------- */
+function renderSettings() {
+  var box = $('#settingsContent');
+  var p = project();
+  if (!p) { box.innerHTML = loaded ? noProjectState() : ''; return; }
+  box.innerHTML =
+    '<div class="grid-2" style="align-items:start">' +
+      '<div class="card"><div class="card-head"><div><h3>Project</h3></div></div><div class="kv-list">' +
+        kvRow('Name', esc(p.name)) +
+        kvRow('Website', esc(p.url || '—')) +
+        kvRow('Platform', esc(p.platform || 'HTML')) +
+        kvRow('Created', dt(p.created_at)) +
+        '<div class="kv"><span>Tracking ID</span><b class="mono" style="font-size:12px">' + esc(p.trackId) + '</b></div>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">' +
+        '<button class="btn" data-action="copy" data-copy-text="' + p.trackId + '" data-copy-msg="Tracking ID copied.">Copy Tracking ID</button>' +
+        '<button class="btn" data-action="goto" data-goto-view="integration">View install code</button>' +
+      '</div></div>' +
+      '<div>' +
+        '<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h3>Server</h3><p>This dashboard and the tracking endpoint are served by the same process.</p></div></div><div class="kv-list">' +
+          kvRow('Status', backendOk ? '<span style="color:var(--green);font-weight:600">Connected</span>' : '<span style="color:var(--red);font-weight:600">Not reachable</span>') +
+          kvRow('Origin', esc(location.origin)) +
+          kvRow('Tracking endpoint', esc(endpointBase() + '/api/track')) +
+          kvRow('Tracking script', esc(endpointBase() + '/h.js')) +
+          kvRow('Storage', 'SQLite file <span class="mono">hexa.db</span> next to server.py') +
+        '</div></div>' +
+        '<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h3>Rotate Tracking ID</h3><p>Generates a new ID. The old code on your website stops working until you paste the new snippet.</p></div></div>' +
+          '<button class="btn" data-action="rotate-track">Generate new Tracking ID</button></div>' +
+        '<div class="card" style="border-color:var(--red-border)"><div class="card-head"><div><h3 style="color:var(--red)">Delete project</h3><p>Removes the project and every event recorded for it.</p></div></div>' +
+                  '<button class="btn btn-danger" data-action="delete-project" data-project-id="' + p.id + '">Delete this project</button></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card" style="margin-top:14px"><div class="card-head"><div><h3>About</h3><p>Hexa Admin Board is a self-hosted analytics panel for your own websites.</p></div></div>' +
+              '<div class="kv-list">' +
+                kvRow('Built by', 'Taieson') +
+                kvRow('Version', '1.1') +
+                kvRow('Data storage', 'SQLite file <span class="mono">hexa.db</span> next to <span class="mono">server.py</span>') +
+                kvRow('Legal', '<a href="#" data-action="goto" data-goto-view="privacy">Privacy Policy</a> · <a href="#" data-action="goto" data-goto-view="terms">Terms &amp; Conditions</a>') +
+              '</div>' +
+            '</div>';
+        }
+function rotateTrackId() {
+  var p = project(); if (!p) return;
+  if (!confirm('Generate a new Tracking ID for "' + p.name + '"? You will need to paste the new code into your website.')) return;
+  apiPost('/api/projects/rotate', { projectId: p.id }).then(function () {
+    toast('New Tracking ID generated. Copy the updated code from “Connect your website”.');
+    loadAll(false);
+  }).catch(function (e) { toast('Failed: ' + e.message, 'err'); });
+}
+
+/* ---------- add project ---------- */
+function openAddProject() { $('#projectModal').classList.add('open'); setTimeout(function () { $('#npName').focus(); }, 50); }
+function closeAddProject() { $('#projectModal').classList.remove('open'); }
+$('#projectModal').addEventListener('click', function (e) { if (e.target.id === 'projectModal') closeAddProject(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAddProject(); });
+$('#addProjectForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var btn = $('#createProjBtn'); btn.disabled = true; btn.textContent = 'Creating…';
+  apiPost('/api/projects', {
+    name: $('#npName').value.trim(),
+    url: $('#npUrl').value.trim(),
+    platform: $('#npPlatform').value
+  }).then(function (data) {
+    closeAddProject();
+    e.target.reset();
+    activeId = data.project.id;
+    storeSet('hexa_project_id', activeId);
+    toast('Project created. Now copy the code and paste it into your website.');
+    loadAll(false).then(function () { switchView('integration'); });
+  }).catch(function (err) {
+    setBackendError(err);
+    toast('Could not create project — the dashboard server is not reachable. Start server.py and open the dashboard through it (not as a local file), then try again.', 'err');
+  }).then(function () { btn.disabled = false; btn.textContent = 'Create project'; });
+});
+$('#projectSelect').addEventListener('change', function (e) { selectProject(e.target.value); });
+
+/* ---------- boot ---------- */
+buildMobileNav();
+switchView('overview'); /* ensure a visible section on first load */
+updateThemeButton();
+loadAll(false);
+/* Refresh from the server periodically — only real events, nothing simulated. */
+setInterval(function () {
+  if (document.hidden || !backendOk || $('#projectModal').classList.contains('open')) return;
+  loadAll(false);
+}, 20000);
+window.addEventListener('resize', function () { drawChart(); });
+</script>
+</body>
+</html>

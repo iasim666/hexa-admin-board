@@ -1,0 +1,10 @@
+# local data — never commit
+hexa.db
+hexa.db-journal
+hexa.db-wal
+hexa.db-shm
+
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
