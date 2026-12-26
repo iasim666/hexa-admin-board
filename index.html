@@ -509,8 +509,7 @@ html[data-theme="dark"] .trial-fill{background:linear-gradient(90deg,#6d9bff,#a7
         <!-- SUPPORT -->
         <section id="view-support" class="view">
           <div class="view-head">
-            <div><h1>Support</h1><p class="sub">Tickets raised by users and apps. Reply here — the update appears immediately.</p></div>
-            <button class="btn btn-dark" data-action="new-ticket">+ New ticket</button>
+            <div><h1>Support</h1><p class="sub">Tickets raised by users and apps. Real tickets appear here only when a helpdesk, form or API is connected.</p></div>
           </div>
           <div id="supportContent"></div>
         </section>
@@ -895,40 +894,7 @@ var SITE_SNAPSHOT = '26 Dec 2026';
 </script>
 <script>
 /* ================= Workspace: tools, support, billing ================= */
-var TOOL_DB = (function () {
-  var seed = 20261226;
-  function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
-  var adj = ['Nova','Ultra','Swift','Pixel','Zen','Turbo','Cloud','Prime','Nano','Hyper','Quartz','Echo','Flux','Orbit','Vega','Nimbus','Pulse','Atlas','Blaze','Cobalt'];
-  var noun = ['Analytics','Forms','Shop','Booking','Invoice','Chat','Drive','Mail','Sync','Deploy','Search','Pay','Gate','Lens','Track','Vault','Flow','Kit','Box','Link'];
-  var names = [];
-  while (names.length < 240) {
-    var n = adj[Math.floor(rnd() * adj.length)] + ' ' + noun[Math.floor(rnd() * noun.length)];
-    if (names.indexOf(n) === -1) names.push(n);
-  }
-  var statuses = [];
-  for (var i = 0; i < 214; i++) statuses.push('live');
-  for (var o = 0; o < 18; o++) statuses.push('offline');
-  for (var m = 0; m < 8; m++) statuses.push('maintenance');
-  for (var s = statuses.length - 1; s > 0; s--) { var t = statuses[s], p = Math.floor(rnd() * (s + 1)); statuses[s] = statuses[p]; statuses[p] = t; }
-  var cats = ['Web','Mobile','API','Automation','Data','Design'];
-  var plans = ['Starter','Pro','Business'];
-  var people = ['Asha Verma','Rohit Mehta','Priya Nair','Kabir Singh','Meera Iyer','Arjun Rao','Neha Gupta','Vikram Singh'];
-  return names.map(function (name, idx) {
-    return {
-      id: 'tool_' + (idx + 1),
-      name: name,
-      category: cats[Math.floor(rnd() * cats.length)],
-      status: statuses[idx],
-      plan: plans[Math.floor(rnd() * plans.length)],
-      owner: people[Math.floor(rnd() * people.length)],
-      uptime: Math.round((99.2 + rnd() * 0.8) * 100) / 100,
-      lastCheck: Math.floor(Date.now() / 1000) - Math.floor(rnd() * 7 * 86400),
-      version: 'v' + (1 + Math.floor(rnd() * 3)) + '.' + (1 + Math.floor(rnd() * 9)) + '.' + (Math.floor(rnd() * 9))
-    };
-  });
-})();
-
-TOOL_DB.length = 0;
+var TOOL_DB = [];
 
 try {
   var rawTools = localStorage.getItem('hexa_custom_tools');
@@ -938,59 +904,7 @@ try {
   }
 } catch (e) {}
 
-var TICKET_DB = (function () {
-  function ts(m) { return Math.floor(Date.now() / 1000) - m * 60; }
-  return [
-    { id:'T-1042', app:'Acme Mobile App', customer:'Rohit Mehta', email:'rohit@acme.test', subject:'My app keeps crashing on startup', priority:'High', status:'Open', assignee:'Taieson', created:ts(18), updated:ts(6),
-      messages:[
-        { from:'customer', author:'Rohit Mehta', text:'Hello — since last night my app crashes immediately when I open it. It worked yesterday.', at:ts(18) },
-        { from:'support', author:'Taieson', text:'Thanks for reporting. Could you share your phone model and the app version?', at:ts(14) },
-        { from:'customer', author:'Rohit Mehta', text:'Pixel 7, app 4.2.1. It happens on every launch.', at:ts(7) },
-        { from:'support', author:'Taieson', text:'Got it. We are checking a startup regression in 4.2.1. I will update you within 30 minutes.', at:ts(6) }
-      ] },
-    { id:'T-1041', app:'Billing Dashboard', customer:'Priya Nair', email:'priya@northwind.test', subject:'Invoice export fails for EU customers', priority:'Medium', status:'In progress', assignee:'Taieson', created:ts(45), updated:ts(20),
-      messages:[
-        { from:'customer', author:'Priya Nair', text:'Exporting invoices for EU customers gives an empty PDF. US customers are fine.', at:ts(45) },
-        { from:'support', author:'Taieson', text:'We reproduced it. Looks like the tax-ID validation for Germany. Working on a fix.', at:ts(20) }
-      ] },
-    { id:'T-1040', app:'Workspace', customer:'Asha Verma', email:'asha@acme.test', subject:'How do I change team permissions?', priority:'Low', status:'Resolved', assignee:'Taieson', created:ts(210), updated:ts(90),
-      messages:[
-        { from:'customer', author:'Asha Verma', text:'Can I make one member an admin without changing the workspace owner?', at:ts(210) },
-        { from:'support', author:'Taieson', text:'Yes — Settings → Team → invite member → Admin role. Let me know if it does not show.', at:ts(120) },
-        { from:'customer', author:'Asha Verma', text:'That worked. Thanks!', at:ts(90) }
-      ] },
-    { id:'T-1039', app:'Web App', customer:'Kabir Singh', email:'kabir@build.test', subject:'Dashboard loads slowly on Safari', priority:'Medium', status:'Open', assignee:'Unassigned', created:ts(330), updated:ts(240),
-      messages:[
-        { from:'customer', author:'Kabir Singh', text:'The dashboard takes about 12 seconds to load on Safari 18, but Chrome is fast.', at:ts(330) }
-      ] },
-    { id:'T-1038', app:'Secure App', customer:'Meera Iyer', email:'meera@secure.test', subject:'Two-factor codes not arriving', priority:'High', status:'In progress', assignee:'Taieson', created:ts(440), updated:ts(320),
-      messages:[
-        { from:'customer', author:'Meera Iyer', text:'I enabled 2FA but no SMS codes are arriving for the last hour.', at:ts(440) },
-        { from:'support', author:'Taieson', text:'Checking the SMS provider logs. Try the authenticator app in the meantime.', at:ts(320) }
-      ] },
-    { id:'T-1037', app:'Logo Maker', customer:'Arjun Rao', email:'arjun@creative.test', subject:'Exported PNG has white background', priority:'Low', status:'Resolved', assignee:'Unassigned', created:ts(560), updated:ts(500),
-      messages:[
-        { from:'customer', author:'Arjun Rao', text:'PNG export has a white background instead of transparent.', at:ts(560) },
-        { from:'support', author:'Taieson', text:'Use the PNG (transparent) option in export, not JPG. Fixed a default in 2.4.1.', at:ts(500) }
-      ] },
-    { id:'T-1036', app:'URL Shortener', customer:'Neha Gupta', email:'neha@dma.test', subject:'Links expire after 24 hours', priority:'Medium', status:'Open', assignee:'Unassigned', created:ts(720), updated:ts(700),
-      messages:[
-        { from:'customer', author:'Neha Gupta', text:'We created links with a 30-day expiry but they stop working after one day.', at:ts(720) }
-      ] },
-    { id:'T-1035', app:'Cloud Sync', customer:'Vikram Singh', email:'vikram@corp.test', subject:'Files missing after sync', priority:'High', status:'Open', assignee:'Taieson', created:ts(900), updated:ts(860),
-      messages:[
-        { from:'customer', author:'Vikram Singh', text:'After the sync yesterday, three folders are missing from the web app. The desktop client still has them.', at:ts(900) },
-        { from:'support', author:'Taieson', text:'Checking the sync log for your account now.', at:ts(860) }
-      ] },
-    { id:'T-1034', app:'Forms', customer:'Asha Verma', email:'asha@acme.test', subject:'Form submissions not emailed', priority:'Low', status:'Resolved', assignee:'Unassigned', created:ts(1300), updated:ts(1240),
-      messages:[
-        { from:'customer', author:'Asha Verma', text:'The contact form submissions stopped arriving by email.', at:ts(1300) },
-        { from:'support', author:'Taieson', text:'The SMTP provider had a 2-hour outage. It is back and old submissions were re-sent.', at:ts(1240) }
-      ] }
-  ];
-  })();
-
-  TICKET_DB.length = 0;
+var TICKET_DB = [];
 
   var BILLING = (function () {
   var raw = null;
@@ -1055,13 +969,6 @@ function billingRenewText() {
   var d = billingDays();
   if (d > 0) return 'Trial ends in ' + d + ' day' + (d === 1 ? '' : 's') + ' · then $10.00/month';
   return 'Trial ended · renew to keep access';
-}
-
-function updateWorkspaceBadges() {
-  var d = document.getElementById('toolCount');
-  if (d) d.textContent = String(TOOL_DB.length);
-  var t = document.getElementById('ticketCount');
-  if (t) { var n = ticketCounts().open; t.textContent = String(n); t.style.display = n ? '' : 'none'; }
 }
 
 function toolStatusLabel(s) {
@@ -1232,8 +1139,8 @@ function renderSupport() {
     box.innerHTML = '<div class="card" style="text-align:center;padding:44px 24px">' +
       '<div style="font-size:32px">🎟️</div>' +
       '<h2 style="font-size:19px;font-weight:650;margin:12px 0 6px">No real support tickets yet</h2>' +
-      '<p class="muted-note" style="max-width:600px;margin:0 auto 18px">Abhi koi ticket connected nahi hai. Jab aapke app/users se ticket aayega (form/helpdesk/API), yahan real data dikhega. Fake seed tickets hata diye gaye hain.</p>' +
-      '<button class="btn btn-dark" data-action="new-ticket">+ New ticket</button>' +
+      '<p class="muted-note" style="max-width:600px;margin:0 auto 18px">Abhi koi real ticket connected nahi hai. Jab aapke website/app se ticket aayega (form, helpdesk ya API), yahan real data dikhega.</p>' +
+      '<div class="muted-note" style="max-width:600px;margin:0 auto">Manual “New ticket” is not connected — real tickets must come from your helpdesk or ticket form.</div>' +
       '</div>';
     updateWorkspaceBadges();
     return;
@@ -1552,7 +1459,8 @@ function cancelPlan() {
 function updateWorkspaceBadges() {
   var d = document.getElementById('toolCount');
   if (d) {
-    var siteLive = SITE_TOOLS.length ? SITE_TOOLS.filter(function (t) { return t.status === 'live'; }).length : 0;
+    var siteTools = SITE_TOOLS.map(function (t) { return Array.isArray(t) ? { status: t[3] } : t; });
+    var siteLive = siteTools.length ? siteTools.filter(function (t) { return t.status === 'live'; }).length : 0;
     var localLive = TOOL_DB.filter(function (t) { return t.status === 'live'; }).length;
     d.textContent = String(siteLive + localLive);
   }
@@ -1951,6 +1859,12 @@ function renderOverview() {
   var offline = tools.filter(function (t) { return t.status === 'offline'; }).length;
   var maint = tools.filter(function (t) { return t.status === 'maintenance'; }).length;
   var tc = ticketCounts();
+  var site = SITE_TOOLS.map(function (t) { return Array.isArray(t) ? { name: t[0], slug: t[1], cat: t[2], status: t[3], url: t[4] } : t; });
+  var siteTotal = SITE_CATALOG_TOTAL;
+  var siteLive = site.filter(function (t) { return t.status === 'live'; }).length;
+  var siteSoon = site.filter(function (t) { return t.status === 'soon'; }).length;
+  var siteLinked = site.length;
+  var siteNotLinked = siteTotal - siteLinked;
   var days = billingDays();
   var hour = new Date().getHours();
   var greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
@@ -1969,20 +1883,11 @@ function renderOverview() {
       '</div></div>';
   }).join('');
 
-  var attention = [];
-    if (tools.length === 0) {
-      attention.push('<div class="stat-line"><span>No tool data connected</span><span class="pill">Empty</span></div>');
-    } else {
-      if (offline) attention.push('<div class="stat-line"><span>' + offline + ' offline</span><span class="pill offline">Offline</span></div>');
-      if (maint) attention.push('<div class="stat-line"><span>' + maint + ' in maintenance</span><span class="pill maintenance">Maintenance</span></div>');
-      if (!attention.length) attention.push('<div class="stat-line"><span>All systems operational</span><span class="pill ok">Healthy</span></div>');
-    }
-
   var billingCard = BILLING.status === 'none'
       ? '<div class="card">' +
-          '<div class="card-head"><div><h3>Subscription</h3><p>Pro Plan · $10.00 / month</p></div><span class="pill">Not connected</span></div>' +
+          '<div class="card-head"><div><h3>Subscription</h3><p>Billing account</p></div><span class="pill">Not connected</span></div>' +
           '<div class="trial-days">—<span> billing not connected</span></div>' +
-          '<p class="muted-note">Connect a billing account to see the real trial/renewal status, payment method and invoices.</p>' +
+          '<p class="muted-note">Connect a billing account to see the real plan, trial/renewal status, payment method and invoices.</p>' +
           '<div class="plan-actions"><button class="btn btn-dark" data-action="connect-billing">Connect billing</button></div>' +
         '</div>'
       : '<div class="card">' +
@@ -1996,24 +1901,25 @@ function renderOverview() {
 
   box.innerHTML =
     '<div class="view-head"><div><h1>' + greet + ', Ashim</h1><p class="sub">' + dateStr + ' · Here is the current state of your workspace.</p></div>' +
-    '<div class="head-actions"><button class="btn" data-action="new-ticket">+ New ticket</button><button class="btn btn-dark" data-action="add-tool">+ Add tool</button></div></div>' +
+    '<div class="head-actions"><button class="btn" data-action="goto" data-goto-view="support">Support</button><button class="btn btn-dark" data-action="add-tool">+ Add tool</button></div>' +
     '<div class="kpi-grid">' +
-      '<div class="kpi-card"><div class="kpi-icon">🧰</div><div><div class="kpi-label">Tools</div><div class="kpi-value">' + tools.length + '</div><div class="kpi-note">' + offline + ' offline · ' + maint + ' maintenance</div></div></div>' +
-      '<div class="kpi-card"><div class="kpi-icon">🟢</div><div><div class="kpi-label">Live tools</div><div class="kpi-value">' + live + '</div><div class="kpi-note">' + Math.round(live / tools.length * 100) + '% of your workspace</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-icon">🧰</div><div><div class="kpi-label">Tools</div><div class="kpi-value">' + siteTotal + '</div><div class="kpi-note">PDF 80 · Image 86 · Write 85</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-icon">🟢</div><div><div class="kpi-label">Live tools</div><div class="kpi-value">' + siteLive + '</div><div class="kpi-note">' + siteSoon + ' soon · ' + siteNotLinked + ' not linked</div></div></div>' +
       '<div class="kpi-card"><div class="kpi-icon">🎟️</div><div><div class="kpi-label">Open tickets</div><div class="kpi-value">' + tc.open + '</div><div class="kpi-note">' + tc.progress + ' in progress · ' + tc.resolved + ' resolved</div></div></div>' +
       '<div class="kpi-card"><div class="kpi-icon">💳</div><div><div class="kpi-label">Billing</div><div class="kpi-value">' + (BILLING.status === 'active' ? 'Active' : (BILLING.status === 'none' ? '—' : days + 'd')) + '</div><div class="kpi-note">' + (BILLING.status === 'active' ? 'Renews monthly' : (BILLING.status === 'none' ? 'Billing not connected' : 'Free trial · then $10/month')) + '</div></div></div>' +
     '</div>' +
     '<div class="dash-grid">' +
-      '<div class="card"><div class="card-head"><div><h3>Platform health</h3><p>Live, offline and in maintenance</p></div></div>' +
-        '<div class="stat-line"><span>Live tools</span><b>' + live + '</b></div>' +
-        '<div class="stat-line"><span>Offline</span><b>' + offline + '</b></div>' +
-        '<div class="stat-line"><span>Maintenance</span><b>' + maint + '</b></div>' +
+      '<div class="card"><div class="card-head"><div><h3>Platform health</h3><p>Live, soon and not linked yet</p></div></div>' +
+        '<div class="stat-line"><span>Live tools</span><b>' + siteLive + '</b></div>' +
+        '<div class="stat-line"><span>Soon</span><b>' + siteSoon + '</b></div>' +
+        '<div class="stat-line"><span>Not linked</span><b>' + siteNotLinked + '</b></div>' +
         '<div class="divider"></div>' +
         '<div style="font-weight:650;font-size:13px;margin-bottom:6px">Needs attention</div>' +
-        attention.join('') +
+        '<div class="stat-line"><span>Offline status</span><span class="pill">Not tracked</span></div>' +
+        '<div class="stat-line"><span>' + siteSoon + ' soon · ' + siteNotLinked + ' not linked</span><span class="pill">Roadmap</span></div>' +
       '</div>' +
       '<div class="card"><div class="card-head"><div><h3>Latest tickets</h3><p>Newest support requests</p></div><button class="btn btn-small" data-action="goto" data-goto-view="support">View all</button></div>' +
-        (ticketRows || '<div class="empty-inline">No tickets yet.</div>') +
+        (ticketRows || '<div class="empty-inline">No tickets yet. Connect a helpdesk to see real requests.</div>') +
       '</div>' +
       billingCard +
     '</div>' +
