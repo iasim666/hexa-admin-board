@@ -1997,6 +1997,11 @@ function renderOverview() {
       (p && stats
         ? '<div class="grid-2"><div>' + chartAreaHtml(stats.series) + '</div><div>' + topPagesHtml(stats.top_pages) + '</div></div>'
         : '<div class="empty-inline">No project connected yet. Create a project and paste the tracking code into your website; the first visit will appear here.</div>') +
+    '</div>' +
+    (p
+      ? '<div class="card" style="margin-top:14px;border-color:var(--red-border)"><div class="card-head"><div><h3 style="color:var(--red)">Delete project</h3><p>Removes <b>' + esc(p.name) + '</b> and every event recorded for it. This cannot be undone.</p></div></div>' +
+        '<button class="btn btn-danger" data-action="delete-project" data-project-id="' + p.id + '">Delete this project</button></div>'
+      : '') +
     '</div>';
 
   requestAnimationFrame(drawChart);
