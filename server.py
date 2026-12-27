@@ -19,18 +19,134 @@ import os
 import re
 import secrets
 import sqlite3
+import urllib.error
+import urllib.request
 import time
 import uuid
 from collections import Counter
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse, parse_qs, urlencode
 
 BASE = Path(__file__).resolve().parent
 DB_PATH = BASE / "hexa.db"
 PORT = int(os.environ.get("PORT", "5173"))
 MAX_BODY = 1_000_000
+
+MD_BASE = "https://api.mangadex.org"
+MD_UA = "HexaAdminBoard/1.0 (https://hexa-admin-board.vercel.app)"
+MD_CACHE = {}
+
+
+def md_get(path, params=None, timeout=15):
+    url = MD_BASE + path
+    if params:
+        url += ("&" if "?" in url else "?") + urlencode(params, doseq=True)
+    req = urllib.request.Request(url, headers={"User-Agent": MD_UA, "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        try:
+            body = json.loads(e.read().decode("utf-8", "replace"))
+        except Exception:
+            body = {"error": "MangaDex HTTP " + str(e.code)}
+        return e.code, body
+    except Exception as e:
+        return 502, {"error": "MangaDex unreachable", "detail": str(e)[:300]}
+
+
+def md_title(attrs):
+    t = (attrs or {}).get("title") or {}
+    return t.get("en") or t.get("ja") or t.get("ja-ro") or next(iter(t.values()), "Untitled")
+
+
+def md_tags(attrs):
+    out = []
+    for t in (attrs or {}).get("tags") or []:
+        name = None
+        if isinstance(t, dict):
+            name = (t.get("attributes") or {}).get("name")
+            if isinstance(name, dict):
+                name = next((v for v in name.values() if isinstance(v, str)), None)
+            if not name:
+                for v in t.values():
+                    if isinstance(v, str):
+                        name = v
+                        break
+        if name:
+            out.append(name)
+    return out
+
+
+def md_cover_url(cover_id, file_name):
+    return "https://s.mangadex.org/covers/" + cover_id + "/" + file_name + ".256.jpg"
+
+
+def md_normalize(item, cover_url=""):
+    a = item.get("attributes") or {}
+    desc = a.get("description") or {}
+    text = desc.get("en") or desc.get("ja") or desc.get("ja-ro") or next(iter(desc.values()), "")
+    return {
+        "id": item.get("id"),
+        "title": md_title(a),
+        "description": re.sub(r"\s+", " ", str(text or "")).strip()[:800],
+        "status": a.get("status"),
+        "contentRating": a.get("contentRating"),
+        "year": a.get("year"),
+        "tags": md_tags(a),
+        "cover": cover_url,
+    }
+
+
+def md_search(q, limit, offset):
+    key = ("search", q.lower(), limit, offset)
+    hit = MD_CACHE.get(key)
+    if hit and hit[0] > time.time():
+        return hit[1], 200
+    status, body = md_get("/manga", {
+        "title": q, "limit": limit, "offset": offset,
+        "includes[]": ["cover_art", "artist", "author"],
+    })
+    if status != 200:
+        return {"error": body.get("error") or ("MangaDex HTTP " + str(status))}, status
+    items = body.get("data") or []
+    ids = [i.get("id") for i in items if i.get("id")][:100]
+    covers = {}
+    if ids:
+        cstatus, cbody = md_get("/cover", {"manga[]": ids})
+        if cstatus == 200:
+            for cov in cbody.get("data") or []:
+                mid = next((r.get("id") for r in (cov.get("relationships") or []) if r.get("type") == "manga"), None)
+                fname = (cov.get("attributes") or {}).get("fileName")
+                if mid and fname:
+                    covers[mid] = md_cover_url(cov.get("id"), fname)
+    out = {
+        "results": [md_normalize(i, covers.get(i.get("id"), "")) for i in items],
+        "limit": limit,
+        "offset": offset,
+        "source": "MangaDex public API",
+    }
+    MD_CACHE[key] = (time.time() + 300, out)
+    return out, 200
+
+
+def md_manga(manga_id):
+    status, body = md_get("/manga/" + manga_id, {"includes[]": ["cover_art", "artist", "author"]})
+    if status != 200:
+        return {"error": body.get("error") or ("MangaDex HTTP " + str(status))}, status
+    item = body.get("data") or {}
+    cover = ""
+    cover_rel = next((r for r in (item.get("relationships") or []) if r.get("type") == "cover_art"), None)
+    if cover_rel:
+        cstatus, cbody = md_get("/cover/" + cover_rel.get("id"))
+        if cstatus == 200:
+            fname = (cbody.get("data") or {}).get("attributes", {}).get("fileName")
+            if fname:
+                cover = md_cover_url(cover_rel.get("id"), fname)
+    return {"manga": md_normalize(item, cover)}, 200
+
 
 
 # ---------------------------------------------------------------- db
@@ -245,6 +361,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": True, "time": int(time.time())})
         if path == "/api/projects":
             return self.api_list_projects()
+        if path == "/api/mangadex/search":
+            return self.api_mangadex_search(qs)
+        mm = re.match(r"^/api/mangadex/manga/([^/]+)$", path)
+        if mm:
+            return self.api_mangadex_manga(mm.group(1))
         m = re.match(r"^/api/projects/([^/]+)/(stats|visitors|engagement|errors|feedback|activity)$", path)
         if m:
             pid, what = m.groups()
@@ -711,7 +832,28 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"activity": out})
 
 
+    def api_mangadex_search(self, qs):
+        q = (qs.get("q") or [""])[0].strip()
+        try:
+            limit = min(24, max(1, int((qs.get("limit") or ["12"])[0])))
+        except ValueError:
+            limit = 12
+        try:
+            offset = max(0, int((qs.get("offset") or ["0"])[0]))
+        except ValueError:
+            offset = 0
+        if len(q) < 2:
+            return self.send_json({"error": "q must be at least 2 characters"}, 400)
+        body, status = md_search(q, limit, offset)
+        return self.send_json(body, status)
+
+    def api_mangadex_manga(self, manga_id):
+        body, status = md_manga(manga_id)
+        return self.send_json(body, status)
+
+
 def main():
+
     init_db()
     server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     print("=" * 60)

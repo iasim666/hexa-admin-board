@@ -597,6 +597,127 @@ async function resolveError(projectId, message, page, resolved) {
   return { status: 200, body: { ok: true } };
 }
 
+const MD_BASE = 'https://api.mangadex.org';
+const MD_UA = 'HexaAdminBoard/1.0 (https://hexa-admin-board.vercel.app)';
+const mdCache = new Map();
+
+function mdUrl(path, params) {
+  const u = new URL(MD_BASE + path);
+  if (params) {
+    for (const [k, v] of Object.entries(params)) {
+      if (Array.isArray(v)) v.forEach(function (x) { u.searchParams.append(k, x); });
+      else if (v !== undefined && v !== null) u.searchParams.set(k, String(v));
+    }
+  }
+  return u.toString();
+}
+
+async function mdGet(path, params) {
+  try {
+    const r = await fetch(mdUrl(path, params), {
+      headers: { 'User-Agent': MD_UA, Accept: 'application/json' },
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!r.ok) {
+      let body = { error: 'MangaDex HTTP ' + r.status };
+      try { body = await r.json(); } catch (e) {}
+      return { status: r.status, body: body };
+    }
+    return { status: 200, body: await r.json() };
+  } catch (e) {
+    return { status: 502, body: { error: 'MangaDex unreachable' } };
+  }
+}
+
+function mdTitle(attrs) {
+  const t = attrs && attrs.title ? attrs.title : {};
+  return t.en || t.ja || t['ja-ro'] || Object.values(t)[0] || 'Untitled';
+}
+
+function mdTags(attrs) {
+  return ((attrs && attrs.tags) || []).map(function (t) {
+    var name = t && t.attributes && t.attributes.name;
+    if (name && typeof name === 'object') {
+      for (var k in name) { if (typeof name[k] === 'string') return name[k]; }
+    }
+    if (typeof name === 'string') return name;
+    if (typeof t === 'string') return t;
+    if (t && typeof t === 'object') {
+      for (var key in t) { if (typeof t[key] === 'string') return t[key]; }
+    }
+    return '';
+  }).filter(Boolean);
+}
+
+function mdCoverUrl(coverId, fileName) {
+  return 'https://s.mangadex.org/covers/' + coverId + '/' + fileName + '.256.jpg';
+}
+
+function mdNormalize(item, coverUrl) {
+  const a = (item && item.attributes) || {};
+  const desc = a.description || {};
+  const text = desc.en || desc.ja || desc['ja-ro'] || Object.values(desc)[0] || '';
+  return {
+    id: item.id,
+    title: mdTitle(a),
+    description: String(text || '').replace(/\s+/g, ' ').slice(0, 800),
+    status: a.status || null,
+    contentRating: a.contentRating || null,
+    year: a.year || null,
+    tags: mdTags(a),
+    cover: coverUrl || null,
+    links: a.links || {}
+  };
+}
+
+async function mdSearch(q, limit, offset) {
+  const key = 'search:' + q.toLowerCase() + ':' + limit + ':' + offset;
+  const hit = mdCache.get(key);
+  if (hit && hit.exp > Date.now()) return hit.body;
+
+  const r = await mdGet('/manga', {
+    title: q, limit: limit, offset: offset,
+    'includes[]': ['cover_art', 'artist', 'author']
+  });
+  if (r.status !== 200) return r.body;
+
+  const items = r.body.data || [];
+  const ids = items.map(function (i) { return i.id; }).filter(Boolean).slice(0, 100);
+  const covers = {};
+  if (ids.length) {
+    const c = await mdGet('/cover', { 'manga[]': ids });
+    if (c.status === 200) {
+      (c.body.data || []).forEach(function (cov) {
+        const mid = ((cov.relationships || []).find(function (x) { return x.type === 'manga'; }) || {}).id;
+        const fname = cov.attributes && cov.attributes.fileName;
+        if (mid && fname) covers[mid] = mdCoverUrl(cov.id, fname);
+      });
+    }
+  }
+
+  const body = {
+    results: items.map(function (i) { return mdNormalize(i, covers[i.id] || ''); }),
+    limit: limit, offset: offset, source: 'MangaDex public API'
+  };
+  mdCache.set(key, { exp: Date.now() + 5 * 60 * 1000, body: body });
+  return body;
+}
+
+async function mdManga(id) {
+  const r = await mdGet('/manga/' + id, { 'includes[]': ['cover_art', 'artist', 'author'] });
+  if (r.status !== 200) return r.body;
+  const item = r.body.data || {};
+  let cover = '';
+  const coverRel = (item.relationships || []).find(function (x) { return x.type === 'cover_art'; });
+  if (coverRel) {
+    const c = await mdGet('/cover/' + coverRel.id);
+    if (c.status === 200 && c.body.data && c.body.data.attributes) {
+      cover = mdCoverUrl(coverRel.id, c.body.data.attributes.fileName);
+    }
+  }
+  return { manga: mdNormalize(item, cover) };
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
@@ -667,6 +788,21 @@ export default async function handler(req, res) {
         body.resolved !== false
       );
       return json(res, r.body);
+    }
+
+    if (p === '/api/mangadex/search' && req.method === 'GET') {
+      const q = String(qs.q || '').trim();
+      const limit = Math.min(24, Math.max(1, parseInt(qs.limit, 10) || 12));
+      const offset = Math.max(0, parseInt(qs.offset, 10) || 0);
+      if (q.length < 2) return json(res, { error: 'q must be at least 2 characters' }, 400);
+      const body = await mdSearch(q, limit, offset);
+      return json(res, body, body && body.error ? 502 : 200);
+    }
+
+    const mdMangaMatch = p.match(/^\/api\/mangadex\/manga\/([^/]+)$/);
+    if (mdMangaMatch && req.method === 'GET') {
+      const body = await mdManga(mdMangaMatch[1]);
+      return json(res, body, body && body.error ? 502 : 200);
     }
 
     return json(res, { error: 'not found' }, 404);

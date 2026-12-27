@@ -364,7 +364,28 @@ html[data-theme="dark"] .empty-inline,html[data-theme="dark"] .empty p{color:var
 .tool-table th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
 .tool-table td{padding:12px;border-bottom:1px solid var(--border);vertical-align:middle}
 .tool-table tr:last-child td{border-bottom:none}
-.tool-table tbody tr:hover{background:var(--hover)}
+.tool-table tbody tr:hover{background:var(--hover)} .md-search{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 14px}
+.md-search input{flex:1;min-width:220px;border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;font-size:14px;background:var(--panel);color:var(--text)}
+.md-search input:focus{outline:2px solid var(--blue-soft);border-color:var(--blue)}
+.md-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.md-card{text-align:left;background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;padding:0;color:var(--text);font:inherit}
+.md-card:hover{border-color:var(--blue);transform:translateY(-1px)}
+.md-cover{aspect-ratio:2/3;background:var(--grey-bg);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.md-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.md-no-cover{font-size:12px;color:var(--faint);padding:12px;text-align:center}
+.md-body{padding:10px}
+.md-title{font-weight:650;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.md-meta{font-size:11px;color:var(--faint);margin-top:4px;text-transform:capitalize}
+.md-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.md-tags span{font-size:10px;padding:2px 6px;border-radius:99px;background:var(--grey-bg);color:var(--muted)}
+.md-detail{margin-top:14px;border:1px solid var(--border);border-radius:12px;padding:14px;display:grid;grid-template-columns:180px 1fr;gap:14px}
+.md-detail img{width:100%;border-radius:8px;background:var(--grey-bg)}
+.md-detail h3{margin:0 0 4px;font-size:18px}
+.md-detail p{font-size:13px;color:var(--muted);line-height:1.6;margin:8px 0 0}
+.md-tags-large{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.md-tags-large span{font-size:11.5px;padding:5px 9px;border-radius:8px;background:var(--grey-bg);color:var(--muted)}
+.md-status{font-size:12px;color:var(--muted);margin-top:10px}
+@media(max-width:640px){.md-detail{grid-template-columns:1fr}.md-detail img{max-width:180px}}
 .tool-name{font-weight:650}
 .tool-sub{font-size:11.5px;color:var(--faint);margin-top:2px}
 .ticket-row{cursor:pointer}
@@ -458,6 +479,8 @@ html[data-theme="dark"] .trial-fill{background:linear-gradient(90deg,#6d9bff,#a7
 
     <div class="side-label">Developer</div>
     <button class="nav-item" data-view="integration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>Connect Code</button>
+    <button class="nav-item" data-view="mangadex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 18.5V5.5"/><path d="M8 7h6M8 10h4"/></svg>MangaDex</button>
+    <button class="nav-item" data-view="crossref"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 18.5V5.5"/><path d="M8 7h6M8 10h4"/></svg>CrossRef</button>
     <button class="nav-item" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M2 12h3M19 12h3M4.9 19.1l2.2-2.2M16.9 7.1l2.2-2.2"/></svg>Settings</button>
 
     <div class="side-label">Legal</div>
@@ -579,6 +602,24 @@ html[data-theme="dark"] .trial-fill{background:linear-gradient(90deg,#6d9bff,#a7
         <div><h1>Connect your website</h1><p class="sub">One script tag. Hexa starts receiving pageviews, clicks, errors and feedback from that site.</p></div>
       </div>
       <div id="integrationContent"></div>
+    </section>
+
+    <!-- MANGA DEX -->
+    <section id="view-mangadex" class="view">
+      <div class="view-head">
+        <div><h1>MangaDex</h1><p class="sub">Public MangaDex API search for manga metadata and covers. Live results from api.mangadex.org; no key or fake catalog.</p></div>
+        <button class="btn" data-action="refresh">↻ Refresh</button>
+      </div>
+      <div id="mangaDexContent"></div>
+    </section>
+
+    <!-- CROSSREF -->
+    <section id="view-crossref" class="view">
+      <div class="view-head">
+        <div><h1>CrossRef</h1><p class="sub">Search Crossref’s public REST API for journal articles, books and chapters. Live results from api.crossref.org.</p></div>
+        <button class="btn" data-action="refresh">↻ Refresh</button>
+      </div>
+      <div id="crossRefContent"></div>
     </section>
 
     <!-- SETTINGS -->
@@ -1614,6 +1655,183 @@ function loadProjectData() {
     renderEverything();
   });
 }
+var mdSearchSeq = 0;
+
+function setMdStatus(html) {
+  var el = document.querySelector('#mdStatus');
+  if (el) el.innerHTML = html;
+}
+
+function renderMdResults(items) {
+  var resultsEl = document.querySelector('#mdResults');
+  if (!resultsEl) return;
+  if (!items.length) {
+    resultsEl.innerHTML = '<div class="empty-inline">No manga found. Try a shorter title.</div>';
+    return;
+  }
+  resultsEl.innerHTML = '<div class="md-grid">' + items.map(function (m) {
+    return '<button type="button" class="md-card" data-md-id="' + esc(m.id) + '">' +
+      '<div class="md-cover">' + (m.cover ? '<img src="' + esc(m.cover) + '" alt="" loading="lazy">' : '<div class="md-no-cover">No cover</div>') + '</div>' +
+      '<div class="md-body"><div class="md-title">' + esc(m.title) + '</div>' +
+      '<div class="md-meta">' + esc(m.status || '—') + ' · ' + esc(m.contentRating || '—') + '</div>' +
+      '<div class="md-tags">' + (m.tags || []).slice(0, 4).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
+      '</div></button>';
+  }).join('') + '</div>';
+  resultsEl.querySelectorAll('.md-card').forEach(function (btn) {
+    btn.addEventListener('click', function () { openMdDetail(btn.getAttribute('data-md-id')); });
+  });
+}
+
+function openMdDetail(id) {
+  var detailEl = document.querySelector('#mdDetail');
+  if (!detailEl) return;
+  detailEl.innerHTML = '<div class="empty-inline">Loading details…</div>';
+  apiGet('/api/mangadex/manga/' + encodeURIComponent(id)).then(function (data) {
+    if (data.error) { detailEl.innerHTML = '<div class="notice red">' + esc(data.error) + '</div>'; return; }
+    var m = data.manga || {};
+    detailEl.innerHTML =
+      '<div class="md-detail">' +
+        '<div>' + (m.cover ? '<img src="' + esc(m.cover) + '" alt="">' : '<div class="md-no-cover">No cover</div>') + '</div>' +
+        '<div><h3>' + esc(m.title) + '</h3>' +
+        '<div class="md-meta">' + esc(m.status || '—') + ' · ' + esc(m.contentRating || '—') + (m.year ? ' · ' + esc(m.year) : '') + '</div>' +
+        '<p>' + esc(m.description || 'No description available.') + '</p>' +
+        '<div class="md-tags-large">' + (m.tags || []).slice(0, 30).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
+        '<div class="plan-actions" style="margin-top:12px"><a class="btn btn-dark" href="https://mangadex.org/manga/' + encodeURIComponent(m.id) + '" target="_blank" rel="noopener">Open on MangaDex ↗</a></div>' +
+        '</div>' +
+      '</div>';
+  }).catch(function (err) {
+    detailEl.innerHTML = '<div class="notice red">Could not load details: ' + esc(err.message) + '</div>';
+  });
+}
+
+function searchMd(rawQuery) {
+  var seq = ++mdSearchSeq;
+  var q = String(rawQuery || '').trim();
+  var resultsEl = document.querySelector('#mdResults');
+  var detailEl = document.querySelector('#mdDetail');
+  if (!resultsEl || !detailEl) return;
+  detailEl.innerHTML = '';
+  if (q.length < 2) {
+    setMdStatus('Enter at least 2 characters to search MangaDex.');
+    resultsEl.innerHTML = '';
+    return;
+  }
+  setMdStatus('Searching MangaDex…');
+  resultsEl.innerHTML = '';
+  apiGet('/api/mangadex/search?q=' + encodeURIComponent(q) + '&limit=12').then(function (data) {
+    if (seq !== mdSearchSeq) return;
+    if (data.error) {
+      setMdStatus('<span style="color:var(--red)">' + esc(data.error) + '</span>');
+      resultsEl.innerHTML = '';
+      return;
+    }
+    setMdStatus('Connected — ' + (data.results || []).length + ' result(s) for "' + esc(q) + '". Source: MangaDex public API.');
+    renderMdResults(data.results || []);
+  }).catch(function (err) {
+    if (seq !== mdSearchSeq) return;
+    setMdStatus('<span style="color:var(--red)">Could not reach MangaDex:</span> ' + esc(err.message));
+  });
+}
+
+function renderMangaDex() {
+  var box = document.querySelector('#mangaDexContent');
+  if (!box) return;
+  if (!loaded) { box.innerHTML = '<div class="empty-inline">Loading…</div>'; return; }
+  box.innerHTML =
+    '<div class="card">' +
+      '<div class="card-head"><div><h3>Search MangaDex</h3><p>Public API · live results · covers and metadata. No key needed.</p></div><span class="pill info">Public API</span></div>' +
+      '<form id="mdSearchForm" class="md-search">' +
+        '<input id="mdQuery" placeholder="Search manga, e.g. Naruto, Batman" autocomplete="off" required>' +
+        '<button class="btn btn-dark" type="submit">Search</button>' +
+        '<button class="btn" type="button" id="mdClear">Clear</button>' +
+      '</form>' +
+      '<div id="mdStatus" class="md-status">Type at least 2 characters to search MangaDex.</div>' +
+      '<div id="mdResults"></div>' +
+      '<div id="mdDetail"></div>' +
+    '</div>';
+
+  var form = document.querySelector('#mdSearchForm');
+  if (form) form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    searchMd(document.querySelector('#mdQuery').value);
+  });
+  var clear = document.querySelector('#mdClear');
+  if (clear) clear.addEventListener('click', function () {
+    document.querySelector('#mdQuery').value = '';
+    document.querySelector('#mdResults').innerHTML = '';
+    document.querySelector('#mdDetail').innerHTML = '';
+    setMdStatus('Type at least 2 characters to search MangaDex.');
+  });
+}
+
+function renderCrossRef() {
+  var box = document.querySelector('#crossRefContent');
+  if (!box) return;
+  if (!loaded) { box.innerHTML = '<div class="empty-inline">Loading…</div>'; return; }
+  box.innerHTML =
+    '<div class="card">' +
+      '<div class="card-head"><div><h3>Search Crossref</h3><p>Public REST API · live results · DOI links. No key needed.</p></div><span class="pill info">Public API</span></div>' +
+      '<form id="xrSearchForm" class="md-search">' +
+        '<input id="xrQuery" placeholder="Search works, e.g. batman, climate policy" autocomplete="off" required>' +
+        '<button class="btn btn-dark" type="submit">Search</button>' +
+        '<button class="btn" type="button" id="xrClear">Clear</button>' +
+      '</form>' +
+      '<div id="xrStatus" class="md-status">Type a query to search Crossref.</div>' +
+      '<div id="xrResults"></div>' +
+    '</div>';
+
+  var form = document.querySelector('#xrSearchForm');
+  if (form) form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    searchCrossRef(document.querySelector('#xrQuery').value);
+  });
+  var clear = document.querySelector('#xrClear');
+  if (clear) clear.addEventListener('click', function () {
+    document.querySelector('#xrQuery').value = '';
+    document.querySelector('#xrResults').innerHTML = '';
+    document.querySelector('#xrStatus').textContent = 'Type a query to search Crossref.';
+  });
+}
+
+function searchCrossRef(rawQuery) {
+  var q = String(rawQuery || '').trim();
+  var resultsEl = document.querySelector('#xrResults');
+  var statusEl = document.querySelector('#xrStatus');
+  if (!resultsEl || !statusEl) return;
+  if (q.length < 2) { statusEl.textContent = 'Enter at least 2 characters.'; resultsEl.innerHTML = ''; return; }
+  statusEl.textContent = 'Searching Crossref…';
+  resultsEl.innerHTML = '';
+  fetch('https://api.crossref.org/works?query=' + encodeURIComponent(q) + '&rows=12&select=title,DOI,container-title,author,issued', {
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(15000)
+  }).then(function (r) {
+    return r.json().then(function (data) {
+      if (!r.ok) throw new Error(data.message || ('Crossref HTTP ' + r.status));
+      return data;
+    });
+  }).then(function (data) {
+    var items = (data.message && data.message.items) || [];
+    statusEl.textContent = 'Connected — ' + items.length + ' result(s) for "' + q + '". Source: Crossref REST API.';
+    if (!items.length) { resultsEl.innerHTML = '<div class="empty-inline">No works found. Try a broader query.</div>'; return; }
+    resultsEl.innerHTML = '<div class="table-wrap"><table class="tool-table"><thead><tr><th>Title</th><th>Container / venue</th><th>Year</th><th style="text-align:right">DOI</th></tr></thead><tbody>' +
+      items.map(function (it) {
+        var title = (it.title && it.title[0]) || 'Untitled';
+        var container = (it['container-title'] && it['container-title'][0]) || '—';
+        var issued = (it.issued && it.issued['date-parts'] && it.issued['date-parts'][0]) || [];
+        var year = issued[0] || '—';
+        var authors = (it.author || []).slice(0, 3).map(function (a) {
+          return ((a.given || '') + ' ' + (a.family || a.name || '').trim()).trim() || '—';
+        }).join(', ');
+        var doi = it.DOI ? 'https://doi.org/' + encodeURI(it.DOI) : '';
+        return '<tr><td><b>' + esc(title) + '</b>' + (authors ? '<div class="tool-sub">' + esc(authors) + '</div>' : '') + '</td>' +
+          '<td>' + esc(container) + '</td><td>' + esc(year) + '</td>' +
+          '<td style="text-align:right">' + (doi ? '<a class="btn btn-small" href="' + esc(doi) + '" target="_blank" rel="noopener">DOI ↗</a>' : '—') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }).catch(function (err) {
+    statusEl.innerHTML = '<span style="color:var(--red)">Could not reach Crossref:</span> ' + esc(err.message);
+  });
+}
+
 function renderEverything() {
   loaded = true; /* set BEFORE sub-renderers run, otherwise they early-return and the page stays blank */
   renderProjectSelectors();
@@ -1625,6 +1843,8 @@ function renderEverything() {
   renderErrors();
   renderActivity();
     renderIntegration();
+    renderMangaDex();
+    renderCrossRef();
     renderSettings();
     renderTools();
     renderSupport();
