@@ -1296,6 +1296,7 @@ var currentRange = storeGet('hexa_range') || '7d';
 var stats = null, visitorsData = [], engagementData = null;
 var feedbackData = [], errorsData = { errors: [], resolved: [] }, activityData = [];
 var backendOk = false, loaded = false;
+var loadSeq = 0;
 var visitorQuery = '', feedbackFilter = 'all';
 var codeTab = 'html';
 
@@ -1476,31 +1477,48 @@ function setBackendOk() {
 }
 
 function loadAll(manual) {
+  var seq = ++loadSeq;
   if (manual) { var b = $('#refreshBtn'); if (b) b.textContent = 'Refreshing…'; }
+  clearProjectData();
   return loadProjects().then(function () {
+    if (seq !== loadSeq) return null;
     return loadProjectData();
   }).then(function () {
+    if (seq !== loadSeq) return null;
     loaded = true;
     $('#loadingState').style.display = 'none';
     renderEverything();
     if (manual) toast('Data refreshed from the server.');
   }).catch(function (err) {
+    if (seq !== loadSeq) return null;
     $('#loadingState').style.display = 'none';
+    clearProjectData();
     setBackendError(err);
     renderEverything();
   }).then(function () {
+    if (seq !== loadSeq) return null;
     var b2 = $('#refreshBtn'); if (b2) b2.textContent = '↻ Refresh';
   });
 }
 
+function clearProjectData() {
+  stats = null;
+  visitorsData = [];
+  engagementData = null;
+  feedbackData = [];
+  errorsData = { errors: [], resolved: [] };
+  activityData = [];
+}
 function loadProjects() {
   return apiGet('/api/projects').then(function (data) {
     setBackendOk();
     projects = data.projects || [];
-    if (!projects.find(function (p) { return p.id === activeId; })) {
+    if (!activeId) {
       activeId = projects.length ? projects[0].id : '';
       if (activeId) storeSet('hexa_project_id', activeId);
     }
+    /* If the selected project is missing (deleted/renamed), keep it selected
+       instead of silently showing another project's data. */
     renderProjectSelectors();
   });
 }
@@ -1508,8 +1526,7 @@ function loadProjects() {
 function loadProjectData() {
   var p = project();
   if (!p) {
-    stats = null; visitorsData = []; engagementData = null;
-    feedbackData = []; errorsData = { errors: [], resolved: [] }; activityData = [];
+    clearProjectData();
     renderEverything();
     return Promise.resolve();
   }
@@ -1522,13 +1539,14 @@ function loadProjectData() {
     apiGet('/api/projects/' + pid + '/errors'),
     apiGet('/api/projects/' + pid + '/activity?limit=80')
   ]).then(function (r) {
+    /* A newer project selection may have started while these requests were in flight. */
+    if (pid !== (project() ? project().id : '')) return;
     stats = r[0]; visitorsData = r[1].visitors || [];
     engagementData = r[2]; feedbackData = r[3].feedback || [];
     errorsData = r[4]; activityData = r[5].activity || [];
     renderEverything();
   });
 }
-
 function renderEverything() {
   loaded = true; /* set BEFORE sub-renderers run, otherwise they early-return and the page stays blank */
   renderProjectSelectors();
