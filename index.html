@@ -970,7 +970,7 @@ function renderProjectTools(p) {
   return '<div class="card" style="margin-bottom:18px">' +
     '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px">' +
       '<div><h2>' + esc(p.name) + ' — tools & apps</h2>' +
-      '<p class="muted-note" style="margin:4px 0 0">Project-specific view. This project’s tool catalog is not connected, so the Tainywaw 251-tool list is not shown here.</p></div>' +
+      '<p class="muted-note" style="margin:4px 0 0">Project-specific view. This project’s tool catalog is not connected, so the Tainywaw catalog list is not shown here.</p></div>' +
       '<span class="pill info">Project view</span>' +
     '</div>' +
     '<div class="kpi-grid">' +
@@ -985,7 +985,7 @@ function renderProjectTools(p) {
         '<div class="stat-line"><span>Tracking code</span><b>' + (p.trackId ? 'Connected' : 'Not connected') + '</b></div>' +
         '<div class="stat-line"><span>Tool catalog</span><b>Not connected</b></div>' +
         '<div class="stat-line"><span>Pageviews</span><b>' + fmt(pv) + '</b></div>' +
-        '<p class="muted-note" style="margin:10px 0 0">No per-project tool list is connected, so this view shows the project’s real traffic instead of a fake 251-tool catalog.</p>' +
+        '<p class="muted-note" style="margin:10px 0 0">No per-project tool list is connected, so this view shows the project’s real traffic instead of a fake catalog.</p>' +
         '<div class="plan-actions" style="margin-top:14px">' +
           '<button class="btn btn-dark" data-action="goto" data-goto-view="integration">Connect code / data</button>' +
           '<button class="btn" data-action="add-tool">+ Add tool manually</button>' +
