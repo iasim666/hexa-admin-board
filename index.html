@@ -937,9 +937,76 @@ function renderSiteCatalog() {
   '</div>';
 }
 
+function isTainywawProject(p) {
+  if (!p) return false;
+  if (p.id === 'cb0461ee3baeb50e') return true;
+  return /tainywaw\.vercel\.app/i.test(p.url || '');
+}
+
+function renderProjectTools(p) {
+  if (!p) {
+    return '<div class="card" style="text-align:center;padding:44px 24px">' +
+      '<div style="font-size:32px">🧰</div>' +
+      '<h2 style="font-size:19px;font-weight:650;margin:12px 0 6px">No project selected</h2>' +
+      '<p class="muted-note" style="max-width:600px;margin:0 auto">Select a project to see its own tools and activity.</p>' +
+      '</div>';
+  }
+
+  var s = stats || {};
+  var pv = Number(s.pageviews || 0);
+  var uv = Number(s.unique_visitors || 0);
+  var top = Array.isArray(s.top_pages) ? s.top_pages : [];
+  var empty = (!p.events_total && !pv);
+  var topRows = top.slice(0, 10).map(function (t) {
+    return '<tr><td><span class="mono">' + esc(t.key || '/') + '</span></td><td style="text-align:right"><b>' + fmt(t.count || 0) + '</b></td></tr>';
+  }).join('');
+
+  var topBlock = empty
+    ? '<div class="empty-inline">No pageviews recorded for this project yet.</div>'
+    : '<div class="table-wrap"><table class="tool-table"><thead><tr><th>Page</th><th style="text-align:right">Views</th></tr></thead><tbody>' +
+      (topRows || '<tr><td colspan="2" style="padding:24px 12px;text-align:center;color:var(--muted)">No pageviews recorded for this project yet.</td></tr>') +
+      '</tbody></table></div>';
+
+  return '<div class="card" style="margin-bottom:18px">' +
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px">' +
+      '<div><h2>' + esc(p.name) + ' — tools & apps</h2>' +
+      '<p class="muted-note" style="margin:4px 0 0">Project-specific view. This project’s tool catalog is not connected, so the Tainywaw 251-tool list is not shown here.</p></div>' +
+      '<span class="pill info">Project view</span>' +
+    '</div>' +
+    '<div class="kpi-grid">' +
+      '<div class="kpi-card"><div class="kpi-icon">🧰</div><div><div class="kpi-label">Events</div><div class="kpi-value">' + fmt(p.events_total || 0) + '</div><div class="kpi-note">' + esc(p.url || 'no URL set') + '</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-icon">👁️</div><div><div class="kpi-label">Pageviews</div><div class="kpi-value">' + fmt(pv) + '</div><div class="kpi-note">Last 7 days</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-icon">👤</div><div><div class="kpi-label">Unique visitors</div><div class="kpi-value">' + fmt(uv) + '</div><div class="kpi-note">Last 7 days</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-icon">🔗</div><div><div class="kpi-label">Top page</div><div class="kpi-value" style="font-size:18px">' + (top[0] ? esc(top[0].key || '/') : '—') + '</div><div class="kpi-note">' + (top[0] ? fmt(top[0].count || 0) + ' views' : 'No data yet') + '</div></div></div>' +
+    '</div>' +
+    '<div class="grid-2" style="margin-top:14px">' +
+      '<div class="card"><div class="card-head"><div><h3>Top pages</h3><p>Last 7 days</p></div></div>' + topBlock + '</div>' +
+      '<div class="card"><div class="card-head"><div><h3>Tool catalog status</h3><p>This project</p></div></div>' +
+        '<div class="stat-line"><span>Tracking code</span><b>' + (p.trackId ? 'Connected' : 'Not connected') + '</b></div>' +
+        '<div class="stat-line"><span>Tool catalog</span><b>Not connected</b></div>' +
+        '<div class="stat-line"><span>Pageviews</span><b>' + fmt(pv) + '</b></div>' +
+        '<p class="muted-note" style="margin:10px 0 0">No per-project tool list is connected, so this view shows the project’s real traffic instead of a fake 251-tool catalog.</p>' +
+        '<div class="plan-actions" style="margin-top:14px">' +
+          '<button class="btn btn-dark" data-action="goto" data-goto-view="integration">Connect code / data</button>' +
+          '<button class="btn" data-action="add-tool">+ Add tool manually</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    (empty
+      ? '<div class="card" style="margin-top:18px;text-align:center;padding:34px 20px"><div style="font-size:30px">📭</div><h3 style="margin:10px 0 6px">No activity yet for ' + esc(p.name) + '</h3><p class="muted-note">This project has no pageviews/events in the last 7 days. Paste its tracking code or connect its data source to see real tool/page activity here.</p></div>'
+      : '') +
+  '</div>';
+}
+
 function renderTools() {
   var box = document.getElementById('toolsContent');
   if (!box) return;
+  var p = project();
+  if (!isTainywawProject(p)) {
+    box.innerHTML = renderProjectTools(p);
+    updateWorkspaceBadges();
+    return;
+  }
   var siteHtml = SITE_TOOLS.length ? renderSiteCatalog() : '';
     if (TOOL_DB.length === 0) {
       if (!siteHtml) {
