@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="cache-control" content="no-store">
+<title>Sign in · Hexa Admin Board</title>
+<style>
+  :root { color-scheme: light; --bg:#f9fafb; --panel:#fff; --text:#111827; --muted:#6b7280; --border:#e5e7eb; --blue:#2563eb; --red:#b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; padding:24px; }
+  .card { width:100%; max-width:390px; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:28px; box-shadow:0 12px 40px rgba(17,24,39,.08); }
+  .logo { display:flex; align-items:center; gap:10px; margin-bottom:20px; }
+  .mark { width:36px; height:36px; border-radius:9px; background:#111827; color:#fff; display:grid; place-items:center; font-weight:700; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  p.sub { margin:0 0 20px; color:var(--muted); font-size:13.5px; line-height:1.5; }
+  label { display:block; font-size:12.5px; font-weight:600; margin:0 0 6px; }
+  input { width:100%; border:1px solid var(--border); border-radius:9px; padding:11px 12px; font-size:15px; background:#fff; color:var(--text); }
+  input:focus { outline:2px solid #dbeafe; border-color:var(--blue); }
+  button { width:100%; margin-top:14px; border:0; border-radius:9px; background:var(--blue); color:#fff; font-size:14px; font-weight:600; padding:11px 14px; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:default; }
+  .err { min-height:18px; color:var(--red); font-size:12.5px; margin-top:10px; }
+  .foot { margin-top:18px; font-size:11.5px; color:var(--muted); text-align:center; line-height:1.5; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo"><div class="mark">H</div><div><b style="display:block;line-height:1.2">Hexa Admin Board</b><span style="font-size:12px;color:var(--muted)">Private dashboard</span></div></div>
+    <h1>Sign in</h1>
+    <p class="sub">Enter the dashboard passcode. This page is not indexed and the data API is locked behind this session.</p>
+    <form id="loginForm" autocomplete="on">
+      <label for="pw">Passcode</label>
+      <input id="pw" type="password" name="password" placeholder="Enter passcode" autocomplete="current-password" required>
+      <button id="submit" type="submit">Sign in</button>
+      <div class="err" id="err" role="alert"></div>
+    </form>
+    <div class="foot">Owner access only. If you did not receive this passcode, ask the dashboard owner.</div>
+  </main>
+<script>
+  const params = new URLSearchParams(location.search);
+  const rawNext = params.get('next') || '/';
+  const target = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/';
+  const form = document.getElementById('loginForm');
+  const pw = document.getElementById('pw');
+  const err = document.getElementById('err');
+  const btn = document.getElementById('submit');
+
+  async function checkSession() {
+    try {
+      const r = await fetch('/api/session', { cache: 'no-store' });
+      if (r.ok) location.replace(target);
+    } catch (e) {}
+  }
+  checkSession();
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    err.textContent = '';
+    if (!pw.value.trim()) { err.textContent = 'Enter the passcode.'; pw.focus(); return; }
+    btn.disabled = true;
+    btn.textContent = 'Checking…';
+    try {
+      const r = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ password: pw.value })
+      });
+      if (r.ok) { location.replace(target); return; }
+      const data = await r.json().catch(function () { return {}; });
+      err.textContent = data.error === 'invalid password' ? 'Wrong passcode.' : 'Could not sign in. Try again.';
+    } catch (e) {
+      err.textContent = 'Could not reach the server.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Sign in';
+      pw.focus();
+      pw.select();
+    }
+  });
+</script>
+</body>
+</html>

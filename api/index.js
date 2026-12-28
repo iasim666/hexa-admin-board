@@ -50,6 +50,35 @@ function readBody(req) {
   try { return JSON.parse(req.body || '{}'); } catch (e) { return {}; }
 }
 
+const AUTH_COOKIE = 'hexa_auth';
+
+function safeEqual(a, b) {
+  const ba = Buffer.from(String(a || ''));
+  const bb = Buffer.from(String(b || ''));
+  return ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
+}
+
+function authValue(ts) {
+  const sig = crypto.createHmac('sha256', process.env.DASHBOARD_SECRET || '').update(String(ts)).digest('hex');
+  return String(ts) + '.' + sig;
+}
+
+function validAuthValue(value) {
+  const parts = String(value || '').split('.');
+  if (parts.length !== 2) return false;
+  const ts = parts[0], sig = parts[1];
+  if (!/^\d+$/.test(ts)) return false;
+  if (Math.abs(Date.now() - Number(ts)) > 7 * 24 * 60 * 60 * 1000) return false;
+  const expected = crypto.createHmac('sha256', process.env.DASHBOARD_SECRET || '').update(ts).digest('hex');
+  return safeEqual(sig, expected);
+}
+
+function readCookie(req, name) {
+  const raw = String((req.headers && req.headers.cookie) || '');
+  const part = raw.split(';').map(function (x) { return x.trim(); }).find(function (x) { return x.indexOf(name + '=') === 0; });
+  return part ? decodeURIComponent(part.slice(name.length + 1)) : '';
+}
+
 function parseUA(ua) {
   const low = (ua || '').toLowerCase();
   let browser = 'Other';
@@ -737,6 +766,26 @@ export default async function handler(req, res) {
 
     if (p === '/api/health' && req.method === 'GET') {
       return json(res, { ok: true, time: Math.floor(Date.now() / 1000) });
+    }
+
+    if (p === '/api/login' && req.method === 'POST') {
+      const body = readBody(req);
+      const expected = process.env.DASHBOARD_PASSWORD || '';
+      const pw = String(body.password || '');
+      if (!expected || !safeEqual(pw, expected)) return json(res, { error: 'invalid password' }, 401);
+      const ts = String(Date.now());
+      res.setHeader('Set-Cookie', AUTH_COOKIE + '=' + authValue(ts) + '; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800');
+      return json(res, { ok: true });
+    }
+
+    if (p === '/api/logout' && req.method === 'POST') {
+      res.setHeader('Set-Cookie', AUTH_COOKIE + '=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0');
+      return json(res, { ok: true });
+    }
+
+    if (p === '/api/session' && req.method === 'GET') {
+      if (!validAuthValue(readCookie(req, AUTH_COOKIE))) return json(res, { error: 'unauthorized' }, 401);
+      return json(res, { ok: true });
     }
 
     if (p === '/api/projects') {
