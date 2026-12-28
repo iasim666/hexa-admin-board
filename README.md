@@ -39,11 +39,14 @@ left sidebar (and in the footer). They are template pages — replace
 you need legal advice before publishing. Both have a **Print / Save PDF**
 button and a table of contents.
 
-> **Before going live:** the dashboard has no login of its own. Put it behind
-> your server's authentication (or a reverse proxy / VPN) and keep `hexa.db`
-> private — anyone who can reach the panel can see and delete your data.
-> On Vercel, turn on project protection (or put a login in front of it) for
-> the same reason.
+> **Before going live:** set `DASHBOARD_PASSWORD` and `DASHBOARD_SECRET` in
+> Vercel (both as **Secret** environment variables), then redeploy. The panel
+> is served behind `/login.html`; without a valid session cookie, API routes
+> return 401 and pages redirect to the login screen. Use **Sign out** in
+> Settings to clear the session. Keep `hexa.db` private too.
+>
+> Local `python3 server.py` does not have this passcode gate — keep it on a
+> LAN/VPN or put it behind your server's auth before exposing it.
 
 ## Connect your website (the important part)
 

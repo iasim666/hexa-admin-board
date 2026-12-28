@@ -33,7 +33,7 @@ export default async function middleware(request) {
     const next = encodeURIComponent(path + url.search);
     return Response.redirect(new URL('/login.html?next=' + next, url), 302);
   } catch (e) {
-    return new Response('MW ERROR: ' + (e && e.message ? e.message : String(e)), {
+    return new Response('Internal middleware error', {
       status: 500,
       headers: { 'content-type': 'text/plain' }
     });
