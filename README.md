@@ -45,6 +45,10 @@ button and a table of contents.
 > return 401 and pages redirect to the login screen. Use **Sign out** in
 > Settings to clear the session. Keep `hexa.db` private too.
 >
+> To rotate access, change both `DASHBOARD_PASSWORD` and `DASHBOARD_SECRET`
+> in Vercel and redeploy; old cookies stop working. Changing only the passcode
+> does not invalidate existing sessions.
+>
 > Local `python3 server.py` does not have this passcode gate — keep it on a
 > LAN/VPN or put it behind your server's auth before exposing it.
 
