@@ -1,4 +1,4 @@
-export async function middleware(request) {
+export default async function middleware(request) {
   const url = new URL(request.url);
   const path = url.pathname;
 
