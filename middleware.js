@@ -16,8 +16,10 @@ export default async function middleware(request) {
     return new Response(null, { status: 200, headers: { 'x-middleware-next': '1' } });
   }
 
-  const cookie = request.cookies.get('hexa_auth');
-  if (cookie && await validAuth(cookie.value)) {
+  const rawCookie = String(request.headers.get('cookie') || '');
+  const part = rawCookie.split(';').map(function (x) { return x.trim(); }).find(function (x) { return x.indexOf('hexa_auth=') === 0; });
+  const token = part ? decodeURIComponent(part.slice('hexa_auth='.length)) : '';
+  if (token && await validAuth(token)) {
     return new Response(null, { status: 200, headers: { 'x-middleware-next': '1' } });
   }
 
